@@ -1,0 +1,42 @@
+---
+import '../styles/global.css';
+import '../styles/home-page.css';
+import ConsentManagerHead from '../components/analytics/ConsentManagerHead.astro';
+import HomeNavigation from '../components/site/HomeNavigation.astro';
+import AgencyFooter from '../components/site/AgencyFooter.astro';
+import SmoothScroll from '../components/site/SmoothScroll.astro';
+import { homeIntroContent } from '../data/homeIntroContent';
+import type { Locale } from '../lib/siteMetadata';
+
+interface Props {
+  locale: Locale;
+  alternateLocaleHref: string;
+  front?: boolean;
+  bodyClass?: string;
+  smoothScroll?: boolean;
+}
+const { locale, alternateLocaleHref, front = false, bodyClass, smoothScroll = true } = Astro.props;
+const faviconHref = import.meta.env.BASE_URL + 'favicon-spark-20261012.png';
+---
+
+<html lang={locale} class="home-document">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <ConsentManagerHead />
+    <link rel="icon" type="image/png" href={faviconHref} />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <div class:list={['home-shell', { 'home-shell--front': front }]} id="top">
+      <HomeNavigation
+        copy={homeIntroContent[locale]}
+        locale={locale}
+        alternateLocaleHref={alternateLocaleHref}
+      />
+      <main class="home-main"><slot /></main>
+      <AgencyFooter locale={locale} />
+    </div>
+    {smoothScroll && <SmoothScroll />}
+  </body>
+</html>

@@ -1,0 +1,18 @@
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    [data-page-reveal][data-page-reveal-ready='true'] {
+      transform: translateY(1.25rem);
+      opacity: 0;
+      transition:
+        transform 650ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 650ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [data-page-reveal][data-page-reveal-ready='true'][data-page-reveal-visible='true'] {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+</style>
+
+<script src="../../scripts/pageReveals.ts"></script>

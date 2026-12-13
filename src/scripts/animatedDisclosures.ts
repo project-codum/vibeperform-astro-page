@@ -31,13 +31,15 @@ export function installAnimatedDisclosures(root: HTMLElement) {
     const styles = getComputedStyle(details);
     const border = parseFloat(styles.borderTopWidth) + parseFloat(styles.borderBottomWidth);
     const padding = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
-    const end = expanded ? details.getBoundingClientRect().height : summary.getBoundingClientRect().height + border + padding;
+    const end = expanded
+      ? details.getBoundingClientRect().height
+      : summary.getBoundingClientRect().height + border + padding;
     details.style.height = `${start}px`;
     details.style.overflow = 'hidden';
-    const animation = details.animate(
-      [{ height: `${start}px` }, { height: `${end}px` }],
-      { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-    );
+    const animation = details.animate([{ height: `${start}px` }, { height: `${end}px` }], {
+      duration: 280,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    });
     active.set(details, { animation, expanded });
     animation.onfinish = () => {
       if (active.get(details)?.animation !== animation) return;

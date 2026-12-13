@@ -1,0 +1,15 @@
+---
+import type { Locale } from '../../lib/siteMetadata';
+
+interface Props {
+  locale: Locale;
+  href: string;
+  parent: string;
+  current: string;
+}
+const { locale, href, parent, current } = Astro.props;
+---
+
+<nav class="sv-breadcrumb" aria-label={locale === 'de' ? 'Seitenpfad' : 'Breadcrumb'}>
+  <a href={href}>{parent}</a><span aria-hidden="true">/</span><span>{current}</span>
+</nav>

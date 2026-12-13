@@ -1,0 +1,41 @@
+---
+import SectionHeading from './SectionHeading.astro';
+interface Props {
+  title: string;
+  emphasis: string;
+  kicker?: string;
+  wrapHeading?: boolean;
+  id?: string;
+  items: readonly { question: string; answer: string }[];
+}
+const { id, items, title, emphasis, kicker, wrapHeading = false } = Astro.props;
+const heading = { id: 'faq-title', title, emphasis };
+---
+
+<section class="hp-section hp-faq" id={id} aria-labelledby="faq-title">
+  <div class="hp-wrap hp-split">
+    {
+      kicker || wrapHeading ? (
+        <div>
+          {kicker && <p class="hp-kicker">{kicker}</p>}
+          <SectionHeading {...heading} />
+        </div>
+      ) : (
+        <SectionHeading {...heading} />
+      )
+    }
+    <div>
+      {
+        items.map(({ question, answer }) => (
+          <details>
+            <summary>
+              {question}
+              <span aria-hidden="true">＋</span>
+            </summary>
+            <p>{answer}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

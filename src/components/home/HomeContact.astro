@@ -1,0 +1,57 @@
+---
+import SectionHeading from '../shared/SectionHeading.astro';
+import BookingCalendar from '../contact/BookingCalendar.astro';
+import { homePageContent } from '../../data/homePageContent';
+import type { Locale } from '../../lib/siteMetadata';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const contact = homePageContent[locale].contact;
+---
+
+<section
+  class="hp-section hp-contact hp-home-contact"
+  id="kontakt"
+  aria-labelledby="contact-title"
+  data-analytics-section="home-contact"
+>
+  <div class="hp-wrap">
+    <SectionHeading id="contact-title" title={contact.title} emphasis={contact.emphasis} />
+    <p class="hp-intro">
+      {contact.body}{
+        'bodyEmphasis' in contact && (
+          <>
+            {' '}
+            <strong>{contact.bodyEmphasis}</strong>:
+          </>
+        )
+      }
+    </p>
+    {
+      'benefits' in contact ? (
+        <ul class="hp-contact-benefits">
+          {contact.benefits.map((benefit) => (
+            <li>{benefit}</li>
+          ))}
+        </ul>
+      ) : (
+        <p class="hp-contact-detail">{contact.detail}</p>
+      )
+    }
+    <BookingCalendar locale={locale} autoOpen />
+    <div class="hp-contact-more">
+      <h3>{contact.moreTitle}</h3>
+      <div class="hp-contact-cards">
+        {
+          contact.moreLinks.map((link) => (
+            <a href={link.href} hreflang={link.href.startsWith('/de/') ? 'de' : 'en'}>
+              {link.label}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

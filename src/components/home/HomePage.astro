@@ -1,0 +1,55 @@
+---
+import FaqSection from '../shared/FaqSection.astro';
+import GuidingPrinciple from './GuidingPrinciple.astro';
+import HomeCollaboration from './HomeCollaboration.astro';
+import HomeContact from './HomeContact.astro';
+import HomeDesignStudies from './HomeDesignStudies.astro';
+import HomeHero from './HomeHero.astro';
+import HomeProjectVisibility from './HomeProjectVisibility.astro';
+import HomeServices from './HomeServices.astro';
+import HomeSituationSolutions from './HomeSituationSolutions.astro';
+import type { Locale } from '../../lib/siteMetadata';
+import { homeIntroContent } from '../../data/homeIntroContent';
+import { homePageContent } from '../../data/homePageContent';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = homePageContent[locale];
+---
+
+<div class="hp-hero-canvas">
+  <HomeHero copy={homeIntroContent[locale]} locale={locale} />
+  <HomeDesignStudies locale={locale} />
+</div>
+
+<GuidingPrinciple locale={locale} />
+
+<HomeSituationSolutions locale={locale} />
+<HomeProjectVisibility locale={locale} />
+{
+  locale === 'de' && (
+    <aside class="case-reference">
+      <div class="hp-wrap">
+        <a href="/de/fallstudien/wunderwelt-kids/">
+          <span>Fallstudie lesen</span>Warum wir die Website von Wunderwelt.kids mit einem Hotelfoto
+          eröffnen <b aria-hidden="true">↗</b>
+        </a>
+      </div>
+    </aside>
+  )
+}
+<HomeServices locale={locale} />
+
+<script is:inline>
+  document.documentElement.classList.add('has-scroll-reveals');
+</script>
+
+{locale === 'en' && <HomeCollaboration locale={locale} />}
+
+<FaqSection wrapHeading {...t.faq} />
+
+<HomeContact locale={locale} />
+
+<script src="../../scripts/homeReveals.ts"></script>

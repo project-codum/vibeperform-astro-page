@@ -21,14 +21,22 @@ class QuestionHeadlines extends HTMLElement {
     const update = () => {
       frame = 0;
       if (!animations.length) return;
-      const progress = Math.max(0, Math.min(1, (pinTop - this.getBoundingClientRect().top) / travel));
+      const progress = Math.max(
+        0,
+        Math.min(1, (pinTop - this.getBoundingClientRect().top) / travel),
+      );
       const time = 1000 * progress;
       if (time === lastTime) return;
       lastTime = time;
       for (const animation of animations) animation.currentTime = time;
-      grid.style.setProperty('--rule-color', `color-mix(in srgb, var(--hp-line) ${100 * Math.max(0, (progress - .78) / .22)}%, transparent)`);
+      grid.style.setProperty(
+        '--rule-color',
+        `color-mix(in srgb, var(--hp-line) ${100 * Math.max(0, (progress - 0.78) / 0.22)}%, transparent)`,
+      );
     };
-    const schedule = () => { if (!frame && animations.length) frame = requestAnimationFrame(update); };
+    const schedule = () => {
+      if (!frame && animations.length) frame = requestAnimationFrame(update);
+    };
 
     const measure = () => {
       for (const animation of animations.splice(0)) animation.cancel();
@@ -48,27 +56,40 @@ class QuestionHeadlines extends HTMLElement {
       cards.forEach((card, index) => {
         const box = card.getBoundingClientRect();
         const x = innerWidth / 2 - (box.left + box.width / 2);
-        const size = Math.min(2.25, innerWidth * .92 / box.width, freeHeight * .55 / box.height);
-        const lift = Math.min(32, freeHeight * .045);
+        const size = Math.min(
+          2.25,
+          (innerWidth * 0.92) / box.width,
+          (freeHeight * 0.55) / box.height,
+        );
+        const lift = Math.min(32, freeHeight * 0.045);
         // Leave room for the tilted, oversized entrance, even on short screens.
-        const entranceHalfHeight = size * 1.22 * (box.height + box.width * .14) / 2;
+        const entranceHalfHeight = (size * 1.22 * (box.height + box.width * 0.14)) / 2;
         const centerY = Math.max(innerHeight / 2, headingBottom + entranceHalfHeight + lift + 8);
         const y = centerY - pinTop - (box.top - origin.top + box.height / 2);
         const angle = [-2.5, 2, -1][index];
         const centered = (scale: number, tilt: number, lift = 0) =>
           `translate(${x}px, ${y + lift}px) rotate(${tilt}deg) scale(${scale})`;
         const landed = centered(size, angle);
-        const entrance = index * .24;
+        const entrance = index * 0.24;
         const frames: Keyframe[] = [
-          { offset: entrance, opacity: 0, transform: centered(size * 1.22, angle * 3, -lift), easing: 'cubic-bezier(.15,.8,.2,1)' },
-          { offset: entrance + .055, opacity: 1, transform: centered(size * .98, angle * .85) },
-          { offset: entrance + .08, opacity: 1, transform: landed },
-          { offset: .74, opacity: 1, transform: landed, easing: 'cubic-bezier(.3,0,.2,1)' },
-          { offset: .96, opacity: 1, transform: 'none' },
+          {
+            offset: entrance,
+            opacity: 0,
+            transform: centered(size * 1.22, angle * 3, -lift),
+            easing: 'cubic-bezier(.15,.8,.2,1)',
+          },
+          { offset: entrance + 0.055, opacity: 1, transform: centered(size * 0.98, angle * 0.85) },
+          { offset: entrance + 0.08, opacity: 1, transform: landed },
+          { offset: 0.74, opacity: 1, transform: landed, easing: 'cubic-bezier(.3,0,.2,1)' },
+          { offset: 0.96, opacity: 1, transform: 'none' },
         ];
         if (index > 0) frames.unshift({ ...frames[0], offset: 0 });
         animate(card, frames);
-        animate(captions[index], [{ offset: 0, opacity: 0 }, { offset: .82, opacity: 0 }, { offset: .98, opacity: 1 }]);
+        animate(captions[index], [
+          { offset: 0, opacity: 0 },
+          { offset: 0.82, opacity: 0 },
+          { offset: 0.98, opacity: 1 },
+        ]);
       });
       lastTime = -1;
       update();
@@ -89,7 +110,10 @@ class QuestionHeadlines extends HTMLElement {
     };
   }
 
-  disconnectedCallback() { this.stop?.(); }
+  disconnectedCallback() {
+    this.stop?.();
+  }
 }
 
-if (!customElements.get('question-headlines')) customElements.define('question-headlines', QuestionHeadlines);
+if (!customElements.get('question-headlines'))
+  customElements.define('question-headlines', QuestionHeadlines);

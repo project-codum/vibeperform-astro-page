@@ -1,3 +1,4 @@
+import type { BookingCopy } from '../data/bookingContent';
 interface Availability {
   timeZone: string;
   duration: number;
@@ -18,7 +19,7 @@ export function mountBookingCalendar(root: HTMLElement) {
     return root.querySelector<T>(`[data-booking-${name}]`)!;
   }
 
-  const copy = JSON.parse(root.dataset.copy!) as Record<string, string>;
+  const copy = JSON.parse(root.dataset.copy!) as BookingCopy;
   const locale = root.lang === 'de' ? 'de-DE' : 'en-GB';
   const load = find<HTMLButtonElement>('load');
   const fallback = find('fallback');
@@ -76,7 +77,7 @@ export function mountBookingCalendar(root: HTMLElement) {
       button.disabled = selectionDisabled;
       button.setAttribute('aria-pressed', String(index === selectedDay));
     });
-    slots.querySelectorAll('button').forEach(button => {
+    slots.querySelectorAll('button').forEach((button) => {
       button.disabled = selectionDisabled;
       button.setAttribute('aria-pressed', String(button.value === selectedSlot));
     });
@@ -96,13 +97,15 @@ export function mountBookingCalendar(root: HTMLElement) {
     const times = days[index];
     if (!times) return;
     selectedDay = index;
-    slots.replaceChildren(...times.map(slot => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.value = slot;
-      button.textContent = timeLabel.format(new Date(slot));
-      return button;
-    }));
+    slots.replaceChildren(
+      ...times.map((slot) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.value = slot;
+        button.textContent = timeLabel.format(new Date(slot));
+        return button;
+      }),
+    );
     select('');
   }
 
@@ -124,15 +127,30 @@ export function mountBookingCalendar(root: HTMLElement) {
         headers: { Accept: 'application/json' },
       });
       if (!response.ok) throw new Error('Availability unavailable');
-      const data = await response.json() as Availability;
+      const data = (await response.json()) as Availability;
       if (controller.signal.aborted) return;
-      if (!Array.isArray(data.slots) || !data.slots.every(slot => Number.isFinite(Date.parse(slot)))
-        || !Number.isInteger(data.duration) || data.timeZone !== 'Europe/Berlin') throw new Error('Invalid availability');
+      if (
+        !Array.isArray(data.slots) ||
+        !data.slots.every((slot) => Number.isFinite(Date.parse(slot))) ||
+        !Number.isInteger(data.duration) ||
+        data.timeZone !== 'Europe/Berlin'
+      )
+        throw new Error('Invalid availability');
 
       const timeZone = data.timeZone;
       const dateKey = new Intl.DateTimeFormat('en-CA', { timeZone, dateStyle: 'short' });
-      dayLabel = new Intl.DateTimeFormat(locale, { timeZone, weekday: 'short', day: 'numeric', month: 'short' });
-      timeLabel = new Intl.DateTimeFormat(locale, { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      dayLabel = new Intl.DateTimeFormat(locale, {
+        timeZone,
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+      });
+      timeLabel = new Intl.DateTimeFormat(locale, {
+        timeZone,
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      });
       const grouped = new Map<string, string[]>();
       for (const slot of data.slots) {
         const day = dateKey.format(new Date(slot));
@@ -151,20 +169,26 @@ export function mountBookingCalendar(root: HTMLElement) {
         return;
       }
       const weekdayLabel = new Intl.DateTimeFormat(locale, { timeZone, weekday: 'short' });
-      const dateLabel = new Intl.DateTimeFormat(locale, { timeZone, day: 'numeric', month: 'short' });
-      dayOptions.replaceChildren(...days.map(([slot], index) => {
-        const date = new Date(slot);
-        const button = document.createElement('button');
-        const weekday = document.createElement('span');
-        const calendarDate = document.createElement('span');
-        button.type = 'button';
-        button.value = String(index);
-        button.setAttribute('aria-label', dayLabel.format(date));
-        weekday.textContent = weekdayLabel.format(date);
-        calendarDate.textContent = dateLabel.format(date);
-        button.append(weekday, calendarDate);
-        return button;
-      }));
+      const dateLabel = new Intl.DateTimeFormat(locale, {
+        timeZone,
+        day: 'numeric',
+        month: 'short',
+      });
+      dayOptions.replaceChildren(
+        ...days.map(([slot], index) => {
+          const date = new Date(slot);
+          const button = document.createElement('button');
+          const weekday = document.createElement('span');
+          const calendarDate = document.createElement('span');
+          button.type = 'button';
+          button.value = String(index);
+          button.setAttribute('aria-label', dayLabel.format(date));
+          weekday.textContent = weekdayLabel.format(date);
+          calendarDate.textContent = dateLabel.format(date);
+          button.append(weekday, calendarDate);
+          return button;
+        }),
+      );
       picker.hidden = false;
       showDay(0);
       root.dataset.phase = 'ready';
@@ -208,13 +232,13 @@ export function mountBookingCalendar(root: HTMLElement) {
     load.focus({ preventScroll: true });
   });
 
-  dayOptions.addEventListener('click', event => {
+  dayOptions.addEventListener('click', (event) => {
     const button = (event.target as Element).closest('button');
     if (!button || button.disabled) return;
     const index = Number(button.value);
     if (index !== selectedDay) showDay(index);
   });
-  slots.addEventListener('click', event => {
+  slots.addEventListener('click', (event) => {
     if (!(event.target instanceof HTMLButtonElement) || event.target.disabled) return;
     select(event.target.value);
     notify(message);
@@ -227,7 +251,7 @@ export function mountBookingCalendar(root: HTMLElement) {
   });
   emailInput.addEventListener('change', syncControls);
 
-  form.addEventListener('submit', async event => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (submit.disabled || !form.reportValidity()) return;
     busy = true;
@@ -240,15 +264,21 @@ export function mountBookingCalendar(root: HTMLElement) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          requestId, start: selectedSlot, locale: root.lang,
-          email: emailInput.value, contactNote: contactNote.value,
+          requestId,
+          start: selectedSlot,
+          locale: root.lang,
+          email: emailInput.value,
+          contactNote: contactNote.value,
         }),
         signal: AbortSignal.timeout(24_000),
       });
-      const result = await response.json() as BookingResult;
+      const result = (await response.json()) as BookingResult;
       if (response.ok && result.ok) {
         find('confirmed-time').textContent = describe(selectedSlot);
-        if (result.meetUrl && /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(result.meetUrl)) {
+        if (
+          result.meetUrl &&
+          /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(result.meetUrl)
+        ) {
           meet.href = result.meetUrl;
           meet.hidden = false;
         }
@@ -265,7 +295,14 @@ export function mountBookingCalendar(root: HTMLElement) {
         needsConfirmation = true;
         notify(message, copy.unconfirmed);
       } else {
-        notify(message, response.status === 429 ? copy.limited : response.status === 422 ? copy.invalid : copy.failed);
+        notify(
+          message,
+          response.status === 429
+            ? copy.limited
+            : response.status === 422
+              ? copy.invalid
+              : copy.failed,
+        );
       }
     } catch {
       needsConfirmation = true;

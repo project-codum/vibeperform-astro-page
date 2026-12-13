@@ -38,7 +38,10 @@ export function googleCalendar(env) {
   const calendarPath = `/calendars/${encodeURIComponent(env.BOOKING_CALENDAR_ID)}/events`;
   const availabilityId = env.BOOKING_AVAILABILITY_CALENDAR_ID || env.BOOKING_CALENDAR_ID;
   const availabilityPath = `/calendars/${encodeURIComponent(availabilityId)}/events`;
-  const extras = (env.BOOKING_BUSY_CALENDAR_IDS ?? '').split(',').map(id => id.trim()).filter(Boolean);
+  const extras = (env.BOOKING_BUSY_CALENDAR_IDS ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
   const calendarIds = [...new Set([availabilityId, env.BOOKING_CALENDAR_ID, ...extras])];
 
   async function request(path, body) {
@@ -73,8 +76,14 @@ export function googleCalendar(env) {
         const events = response.items ?? [];
         if (!Array.isArray(events)) throw new Error('Calendar events unavailable');
         for (const event of events) {
-          if (event.summary?.trim().toLowerCase() !== 'buchbar' || event.status === 'cancelled'
-            || event.transparency !== 'transparent' || !event.start?.dateTime || !event.end?.dateTime) continue;
+          if (
+            event.summary?.trim().toLowerCase() !== 'buchbar' ||
+            event.status === 'cancelled' ||
+            event.transparency !== 'transparent' ||
+            !event.start?.dateTime ||
+            !event.end?.dateTime
+          )
+            continue;
           const start = Date.parse(event.start.dateTime);
           const end = Date.parse(event.end.dateTime);
           if (start < end) windows.push({ start, end });
@@ -89,12 +98,13 @@ export function googleCalendar(env) {
         timeMin: new Date(start).toISOString(),
         timeMax: new Date(end).toISOString(),
         timeZone,
-        items: calendarIds.map(id => ({ id })),
+        items: calendarIds.map((id) => ({ id })),
       });
-      return calendarIds.flatMap(id => {
+      return calendarIds.flatMap((id) => {
         const calendar = response.calendars?.[id];
-        if (!Array.isArray(calendar?.busy) || calendar.errors?.length) throw new Error('Calendar availability unavailable');
-        return calendar.busy.map(interval => {
+        if (!Array.isArray(calendar?.busy) || calendar.errors?.length)
+          throw new Error('Calendar availability unavailable');
+        return calendar.busy.map((interval) => {
           const start = Date.parse(interval.start);
           const end = Date.parse(interval.end);
           if (!(start < end)) throw new Error('Invalid busy interval');
@@ -103,12 +113,17 @@ export function googleCalendar(env) {
       });
     },
     get(id) {
-      return request(`${calendarPath}/${id}?fields=id,status,hangoutLink,conferenceData(createRequest/status/statusCode)`);
+      return request(
+        `${calendarPath}/${id}?fields=id,status,hangoutLink,conferenceData(createRequest/status/statusCode)`,
+      );
     },
     insert(id, slot, booking) {
       return request(`${calendarPath}?sendUpdates=all&conferenceDataVersion=1`, {
         id,
-        summary: booking.locale === 'de' ? 'Kennenlerngespräch mit VibePerform' : 'Introductory call with VibePerform',
+        summary:
+          booking.locale === 'de'
+            ? 'Kennenlerngespräch mit VibePerform'
+            : 'Introductory call with VibePerform',
         start: { dateTime: new Date(slot.start).toISOString(), timeZone },
         end: { dateTime: new Date(slot.end).toISOString(), timeZone },
         visibility: 'private',

@@ -21,7 +21,8 @@ pnpm-debug.log*
 
 # environment variables
 .env
-.env.production
+.env.*
+!.env.example
 .dev.vars
 .dev.vars.*
 
@@ -33,4 +34,7 @@ pnpm-debug.log*
 
 # local isolated build caches
 .cache/
-node_modules
+
+# Playwright
+/test-results/
+/playwright-report/

@@ -15,7 +15,7 @@ if (heading && stage && pin && !reducedMotion.matches) {
   let done = false;
 
   const showComplete = () => {
-    words.forEach(word => {
+    words.forEach((word) => {
       word.style.removeProperty('opacity');
       word.style.removeProperty('transform');
     });
@@ -39,20 +39,23 @@ if (heading && stage && pin && !reducedMotion.matches) {
   };
 
   const paint = (progress: number, mode: 'audio' | 'scrolling') => {
-    if (progress >= 1) { showComplete(); return; }
+    if (progress >= 1) {
+      showComplete();
+      return;
+    }
     const waiting = progress < 0 || (progress === 0 && mode === 'scrolling');
     heading.dataset.captionState = waiting ? 'waiting' : mode;
     heading.dataset.captionProgress = Math.max(0, progress).toFixed(4);
     words.forEach((word, index) => {
       const local = progress * words.length - index;
-      const settle = Math.max(0, Math.min(1, local / .8));
+      const settle = Math.max(0, Math.min(1, local / 0.8));
       const ease = settle * settle * (3 - 2 * settle);
       // Same opaque pop-in/settle style, but every state comes from distance.
       word.style.opacity = local >= 0 ? '1' : '0';
-      word.style.transform = `scale(${1 + .2 * (1 - ease)})`;
+      word.style.transform = `scale(${1 + 0.2 * (1 - ease)})`;
     });
     if (mission) {
-      const arrival = Math.max(0, 1 - (1 - progress) * words.length / 2);
+      const arrival = Math.max(0, 1 - ((1 - progress) * words.length) / 2);
       mission.style.opacity = String(arrival);
       mission.style.transform = `translateY(${(1 - arrival) * 16}px)`;
     }
@@ -60,8 +63,14 @@ if (heading && stage && pin && !reducedMotion.matches) {
   const render = () => {
     frame = 0;
     if (done) return;
-    const progress = Math.max(-1, Math.min(1, (-stage.getBoundingClientRect().top - leadIn) / distance));
-    if (progress >= 1) { finish(); return; }
+    const progress = Math.max(
+      -1,
+      Math.min(1, (-stage.getBoundingClientRect().top - leadIn) / distance),
+    );
+    if (progress >= 1) {
+      finish();
+      return;
+    }
     if (progress === lastProgress) return;
     lastProgress = progress;
     paint(progress, 'scrolling');
@@ -83,12 +92,16 @@ if (heading && stage && pin && !reducedMotion.matches) {
   const options = { passive: true, signal: events.signal };
   window.addEventListener('scroll', schedule, options);
   window.addEventListener('resize', measure, options);
-  reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) finish();
-  }, { signal: events.signal });
+  reducedMotion.addEventListener(
+    'change',
+    () => {
+      if (reducedMotion.matches) finish();
+    },
+    { signal: events.signal },
+  );
   window.addEventListener('pagehide', finish, { signal: events.signal });
   // Audio can replay the reveal even after the manual scroll pass has finished.
-  stage.addEventListener('purpose:audio-progress', event => {
+  stage.addEventListener('purpose:audio-progress', (event) => {
     if (!done) stopManual();
     paint((event as CustomEvent<number>).detail, 'audio');
   });

@@ -1,0 +1,128 @@
+---
+import { websiteInquiryContent } from '../../data/websiteInquiryContent';
+import type { Locale } from '../../lib/siteMetadata';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const c = websiteInquiryContent[locale];
+const privacyHref = locale === 'de' ? '/de/datenschutz/' : '/en/privacy/';
+---
+
+<!-- Only the current step is inserted into the form. Inactive fields stay outside validation. -->{
+  c.steps.map((step, index) => (
+    <template data-inquiry-step={index}>
+      <h3 tabindex="-1">{step.title}</h3>
+      {'options' in step && (
+        <fieldset class="choices" aria-labelledby="question-title">
+          {step.options.map((option) => (
+            <label class="choice">
+              <input type="radio" name="answer" value={option.id} />
+              <span>{option.label}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {index === 1 && (
+        <div id="other-wrap" hidden>
+          <label class="field-label" for="other">
+            {c.other}
+          </label>
+          <input class="text-field" id="other" maxlength="120" placeholder={c.otherHint} />
+        </div>
+      )}
+      {'type' in step && step.type === 'url' && (
+        <Fragment>
+          <p class="form-hint">{c.urlHint}</p>
+          <label class="field-label" for="website">
+            {c.urlLabel}
+          </label>
+          <input
+            class="text-field"
+            type="text"
+            inputmode="url"
+            id="website"
+            name="website"
+            maxlength="250"
+            placeholder={c.urlPlaceholder}
+          />
+        </Fragment>
+      )}
+      {'type' in step && step.type === 'summary' && (
+        <Fragment>
+          <details class="review-answers">
+            <summary>{c.review}</summary>
+            <dl class="summary-list">
+              {c.steps.slice(0, -1).map(({ label }, i) => (
+                <div class="summary-row">
+                  <div>
+                    <dt>{label}</dt>
+                    <dd data-answer={i} />
+                  </div>
+                  <button
+                    class="edit"
+                    type="button"
+                    data-edit={i}
+                    aria-label={label + ' ' + c.editLabel}
+                  >
+                    {c.edit}
+                  </button>
+                </div>
+              ))}
+            </dl>
+          </details>
+          <p class="form-hint">{c.summaryHint}</p>
+          <label class="field-label" for="note">
+            {c.noteLabel}
+          </label>
+          <textarea
+            class="text-field"
+            id="note"
+            name="message"
+            maxlength="1000"
+            rows="3"
+            placeholder={c.notePlaceholder}
+          />
+          <label class="field-label" for="email">
+            {c.emailLabel}
+          </label>
+          <input
+            class="text-field"
+            type="email"
+            id="email"
+            name="email"
+            required
+            maxlength="254"
+            autocomplete="email"
+            inputmode="email"
+            placeholder={c.emailPlaceholder}
+          />
+          <div class="form-trap" aria-hidden="true">
+            <label for="company-website">{c.honeypot}</label>
+            <input
+              id="company-website"
+              type="text"
+              tabindex="-1"
+              autocomplete="off"
+              name="company_website"
+            />
+          </div>
+          <p class="caption">
+            {c.emailHint} <a href={privacyHref}>{c.privacy}</a>
+          </p>
+        </Fragment>
+      )}
+    </template>
+  ))
+}
+<template data-inquiry-step="success">
+  <div class="success-icon">
+    <svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"></path></svg
+    >
+  </div>
+  <h3 tabindex="-1">{c.successTitle}</h3>
+  <p class="form-hint">{c.successBody}</p>
+  <p class="caption">{c.successReference}:{' '}<span data-reference></span></p>
+  <button type="button" class="btn secondary" id="new-inquiry">{c.newInquiry}</button>
+</template>

@@ -1,0 +1,22 @@
+---
+import BlogWebsiteQuestionnaire from './BlogWebsiteQuestionnaire.astro';
+
+interface Props {
+  articleHtml: string;
+  draft: boolean;
+}
+const { articleHtml, draft } = Astro.props;
+// Only rendered Markdown from this project reaches these slots.
+const insertionMatch = articleHtml.match(
+  /<h2\b[^>]*id="welche-rolle-spielt-künstliche-intelligenz-bei-den-angriffen"/,
+);
+const insertionIndex =
+  insertionMatch?.index ?? articleHtml.indexOf('<h2', articleHtml.indexOf('security-concepts'));
+const beforeQuestionnaire =
+  insertionIndex >= 0 ? articleHtml.slice(0, insertionIndex) : articleHtml;
+const afterQuestionnaire = insertionIndex >= 0 ? articleHtml.slice(insertionIndex) : '';
+---
+
+<Fragment set:html={beforeQuestionnaire} />
+<BlogWebsiteQuestionnaire preview={draft} />
+<Fragment set:html={afterQuestionnaire} />

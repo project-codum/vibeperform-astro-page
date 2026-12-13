@@ -1,0 +1,100 @@
+---
+import LanguageLinks from '../components/site/LanguageLinks.astro';
+import { agencySchema } from '../lib/agencySchema';
+import SiteDocument from './SiteDocument.astro';
+import '../styles/service-pages.css';
+import { absoluteUrl, jsonLd, type Locale } from '../lib/siteMetadata';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  path: string;
+  alternatePath?: string;
+  caseStudy?: boolean;
+  service?: boolean;
+  preview?: boolean;
+  noindex?: boolean;
+  about?: boolean;
+  image?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageAlt?: string;
+}
+const {
+  locale,
+  title,
+  description,
+  path,
+  alternatePath,
+  caseStudy = false,
+  service = false,
+  preview = false,
+  noindex = false,
+  about = false,
+  image,
+  imageWidth,
+  imageHeight,
+  imageAlt,
+} = Astro.props;
+const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
+const canonical = absoluteUrl(path);
+const socialImage = absoluteUrl(image ?? '/vibeperform-logo-a-20261020.png');
+const socialImageAlt = imageAlt ?? (about ? 'Marlon Dietrich · VibePerform' : 'VibePerform');
+const data = agencySchema({
+  locale,
+  canonical,
+  title,
+  description,
+  service,
+  about,
+  caseStudy,
+  image,
+});
+const languagePath = alternatePath ?? (locale === 'de' ? '/en/' : '/de/');
+const languageHref = base + languagePath + (preview ? 'v2/' : '');
+---
+
+<SiteDocument locale={locale} alternateLocaleHref={languageHref} smoothScroll={!caseStudy}>
+  <Fragment slot="head"
+    ><title>{title}</title>
+    <meta name="description" content={description} />
+    {(preview || noindex) && <meta name="robots" content="noindex, follow" />}
+    <LanguageLinks
+      locale={locale}
+      canonical={canonical}
+      alternate={alternatePath ? absoluteUrl(alternatePath) : undefined}
+      canonicalOnly={!alternatePath}
+    />
+    {
+      !caseStudy && (
+        <link rel="alternate" type="text/markdown" href={absoluteUrl(`${path}index.md`)} />
+      )
+    }
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale === 'de' ? 'de_DE' : 'en_US'} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:alt" content={socialImageAlt} />
+    {
+      about && (
+        <>
+          <meta property="og:locale:alternate" content={locale === 'de' ? 'en_US' : 'de_DE'} />
+          <meta property="og:image:secure_url" content={socialImage} />
+          <meta property="og:image:type" content="image/webp" />
+          {imageWidth && <meta property="og:image:width" content={String(imageWidth)} />}
+          {imageHeight && <meta property="og:image:height" content={String(imageHeight)} />}
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={socialImage} />
+          <meta name="twitter:image:alt" content={socialImageAlt} />
+        </>
+      )
+    }
+    <script type="application/ld+json" set:html={jsonLd(data)} />
+  </Fragment>
+  <slot />
+</SiteDocument>

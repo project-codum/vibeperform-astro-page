@@ -1,0 +1,10 @@
+---
+interface Props {
+  id?: string;
+  title: string;
+  emphasis: string;
+}
+const { id, title, emphasis } = Astro.props;
+---
+
+<h2 id={id}>{title}<br /><em>{emphasis}</em></h2>

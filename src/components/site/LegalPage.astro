@@ -1,0 +1,177 @@
+---
+import LanguageLinks from './LanguageLinks.astro';
+import SiteDocument from '../../layouts/SiteDocument.astro';
+import type { LegalContent } from '../../data/legalContent';
+import { absoluteUrl, type Locale } from '../../lib/siteMetadata';
+
+interface Props {
+  content: LegalContent;
+  locale: Locale;
+  path: string;
+  alternatePath: string;
+}
+
+const { content, locale, path, alternatePath } = Astro.props;
+const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
+const canonical = absoluteUrl(path);
+const alternate = absoluteUrl(alternatePath);
+---
+
+<SiteDocument locale={locale} alternateLocaleHref={`${base}${alternatePath}`} front>
+  <Fragment slot="head"
+    ><title>{content.metaTitle}</title>
+    <meta name="description" content={content.metaDescription} />
+    <LanguageLinks locale={locale} canonical={canonical} alternate={alternate} />
+  </Fragment>
+
+  <header class="legal-hero" id="home-intro" tabindex="-1">
+    <div class="legal-wrap">
+      <p class="legal-kicker">{content.kicker}</p>
+      <h1>{content.title}</h1>
+      <div class="legal-rich-text legal-intro">
+        {content.intro.map((paragraph) => <p set:html={paragraph} />)}
+      </div>
+      <p class="legal-updated">{content.updatedLabel}: {content.updated}</p>
+    </div>
+  </header>
+
+  <div class="legal-content">
+    <div class="legal-wrap">
+      {
+        content.noticeItems.length > 0 && (
+          <section class="legal-notice" aria-labelledby="legal-notice-title">
+            <h2 id="legal-notice-title">{content.noticeTitle}</h2>
+            <ul class="legal-rich-text">
+              {content.noticeItems.map((item) => (
+                <li set:html={item} />
+              ))}
+            </ul>
+          </section>
+        )
+      }
+      {
+        content.sections.map((section) => (
+          <section class="legal-section">
+            <h2>{section.title}</h2>
+            <div class="legal-rich-text">
+              {section.paragraphs.map((paragraph) => (
+                <p set:html={paragraph} />
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</SiteDocument>
+
+<style>
+  .legal-wrap {
+    width: min(52rem, calc(100% - 3rem));
+    margin-inline: auto;
+  }
+
+  .legal-hero {
+    padding: clamp(8.25rem, 13vw, 11rem) 0 clamp(3rem, 7vw, 6rem);
+    background:
+      radial-gradient(ellipse at 85% 12%, #332544 0, transparent 66%),
+      linear-gradient(160deg, #111116 30%, #211929);
+    color: #f7f4fb;
+  }
+
+  .legal-kicker {
+    margin: 0 0 1rem;
+    color: #d9c4ee;
+    font-size: 0.875rem;
+  }
+
+  .legal-hero h1 {
+    margin: 0;
+    font-size: clamp(2rem, 6vw, 5rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.055em;
+    overflow-wrap: anywhere;
+  }
+
+  .legal-intro {
+    margin-top: clamp(1.2rem, 3vw, 2rem);
+    max-width: 68ch;
+    color: #eee7f3;
+  }
+
+  .legal-updated {
+    margin: 1.5rem 0 0;
+    color: #d3c6dc;
+    font-size: 0.875rem;
+  }
+
+  .legal-content {
+    padding-block: clamp(3rem, 7vw, 6rem);
+    background: var(--hp-paper);
+    color: var(--hp-ink);
+  }
+
+  .legal-section + .legal-section {
+    margin-top: clamp(1.75rem, 4vw, 3rem);
+    padding-top: clamp(1.75rem, 4vw, 3rem);
+    border-top: 1px solid var(--hp-line);
+  }
+
+  .legal-content h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.35rem, 3vw, 2rem);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+
+  .legal-rich-text {
+    display: grid;
+    gap: 0.95rem;
+    font-size: clamp(1rem, 1.4vw, 1.125rem);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .legal-rich-text p {
+    margin: 0;
+  }
+
+  .legal-rich-text :global(a) {
+    color: #60436e;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .legal-hero .legal-rich-text :global(a) {
+    color: #e6d2fa;
+  }
+  .legal-rich-text :global(a:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .legal-rich-text :global(code) {
+    padding: 0.1rem 0.3rem;
+    border-radius: 0.25rem;
+    background: #e7deee;
+    color: #28232e;
+    font-size: 0.92em;
+  }
+
+  .legal-notice {
+    margin-bottom: 2rem;
+    padding: 1.25rem;
+    border: 1px solid var(--hp-line);
+    border-radius: 0.75rem;
+    background: #eee7f3;
+  }
+
+  .legal-notice ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+</style>

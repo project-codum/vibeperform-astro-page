@@ -1,0 +1,74 @@
+---
+import LanguageLinks from '../components/site/LanguageLinks.astro';
+import SiteDocument from './SiteDocument.astro';
+import HomePage from '../components/home/HomePage.astro';
+import { homeIntroContent } from '../data/homeIntroContent';
+import {
+  absoluteUrl,
+  jsonLd,
+  organizationSchema,
+  websiteSchema,
+  type Locale,
+} from '../lib/siteMetadata';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const metadata = {
+  de: {
+    title: homeIntroContent.de.title,
+    canonicalPath: '/de/',
+    alternatePath: '/en/',
+    ogImageAlt: 'VibePerform – Webseiten und Unternehmensprofile',
+    ogLocale: 'de_DE',
+    alternateOgLocale: 'en_US',
+  },
+  en: {
+    title: homeIntroContent.en.title,
+    canonicalPath: '/en/',
+    alternatePath: '/de/',
+    ogImageAlt: 'VibePerform – websites and business profiles',
+    ogLocale: 'en_US',
+    alternateOgLocale: 'de_DE',
+  },
+} as const;
+const page = metadata[locale];
+
+const description = homeIntroContent[locale].description;
+const canonicalUrl = absoluteUrl(page.canonicalPath);
+const alternateUrl = absoluteUrl(page.alternatePath);
+const ogImageUrl = absoluteUrl('/vibeperform-logo-a-20261020.png');
+const structuredData = [organizationSchema(), websiteSchema(locale)];
+---
+
+<SiteDocument
+  locale={locale}
+  alternateLocaleHref={page.alternatePath}
+  front
+  bodyClass="bg-white text-slate-900"
+>
+  <Fragment slot="head"
+    ><meta name="generator" content={Astro.generator} />
+    <title>{page.title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={page.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={page.ogImageAlt} />
+    <meta property="og:image:width" content="1344" />
+    <meta property="og:image:height" content="792" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="Vibeperform" />
+    <meta property="og:locale" content={page.ogLocale} />
+    <meta property="og:locale:alternate" content={page.alternateOgLocale} />
+    <LanguageLinks locale={locale} canonical={canonicalUrl} alternate={alternateUrl} />
+
+    <link rel="alternate" type="text/markdown" href={absoluteUrl('/agent/index.md')} />
+    <script type="application/ld+json" set:html={jsonLd(structuredData)} />
+  </Fragment>
+  <HomePage locale={locale} />
+</SiteDocument>

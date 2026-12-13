@@ -1,0 +1,53 @@
+---
+import BookingCalendar from '../contact/BookingCalendar.astro';
+import type { Locale } from '../../lib/siteMetadata';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  body?: string;
+  buttonText?: string;
+  href?: string;
+}
+const {
+  locale,
+  title: customCtaTitle,
+  body: customCtaBody,
+  buttonText: customCtaButtonText,
+  href: customCtaHref,
+} = Astro.props;
+const defaultCtaTitle =
+  locale === 'de' ? 'Bereit für den nächsten Schritt?' : 'Ready to take the next step?';
+const defaultCtaBody =
+  locale === 'de'
+    ? 'Wir besprechen Ihre Ziele und klären, welche nächsten Schritte für Ihren digitalen Firmenauftritt oder Ihre Arbeitsabläufe sinnvoll sind.'
+    : 'Let’s discuss your goals and explore the next steps for your online presence or business workflows.';
+const defaultCtaButtonText = locale === 'de' ? 'Erstgespräch vereinbaren' : 'Book a discovery call';
+const ctaTitle = customCtaTitle ?? defaultCtaTitle;
+const ctaBody = customCtaBody ?? defaultCtaBody;
+const ctaButtonText = customCtaButtonText ?? defaultCtaButtonText;
+const ctaHref = customCtaHref ?? '';
+const ctaIsExternal = /^https?:\/\//.test(ctaHref);
+---
+
+<section class="kn-article-cta" aria-labelledby="article-cta-title">
+  <p class="hp-kicker">{locale === 'de' ? 'Ihr nächster Schritt' : 'Your next step'}</p>
+  <h2 id="article-cta-title">{ctaTitle}</h2>
+  <p>{ctaBody}</p>
+  {
+    !ctaHref ? (
+      <BookingCalendar locale={locale} autoOpen />
+    ) : (
+      <a
+        class="hp-button"
+        href={ctaHref}
+        data-analytics-event={ctaIsExternal ? 'contact_start' : 'cta_click'}
+        data-analytics-name="blog-article-cta"
+        data-analytics-location="blog-article"
+      >
+        {ctaButtonText}
+        <span aria-hidden="true">↗</span>
+      </a>
+    )
+  }
+</section>

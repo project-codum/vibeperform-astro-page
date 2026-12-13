@@ -1,5 +1,5 @@
 {
-  "name": "project",
+  "name": "vibeperform-astro-page",
   "type": "module",
   "version": "0.0.1",
   "engines": {
@@ -12,12 +12,17 @@
     "build": "npm run generate:agent && astro build",
     "deploy": "wrangler deploy",
     "test": "npm run build && node --test tests/*.test.mjs",
+    "test:reserve": "node --test tests/reserve/*.test.mjs",
+    "test:browser": "playwright test",
     "verify:live": "node scripts/verify-agent-readiness-live.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "db:migrate:local": "wrangler d1 migrations apply INQUIRIES_DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply INQUIRIES_DB --remote",
-    "preview:worker": "wrangler dev --local --port 8787 --host 127.0.0.1:8787 --local-upstream 127.0.0.1:8787"
+    "preview:worker": "wrangler dev --local --port 8787 --host 127.0.0.1:8787 --local-upstream 127.0.0.1:8787",
+    "format": "prettier --write \"src/**/*.{astro,ts,js,css}\" \"scripts/*.mjs\" \"worker/*.js\" \"tests/**/*.mjs\" astro.config.mjs playwright.config.mjs package.json",
+    "format:check": "prettier --check \"src/**/*.{astro,ts,js,css}\" \"scripts/*.mjs\" \"worker/*.js\" \"tests/**/*.mjs\" astro.config.mjs playwright.config.mjs package.json",
+    "check:types": "astro check"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -31,6 +36,14 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@astrojs/check": "0.9.9",
+    "@playwright/test": "1.62.1",
+    "@types/node": "24.19.4",
+    "parse5": "7.3.0",
+    "prettier": "3.10.1",
+    "prettier-plugin-astro": "0.14.1",
+    "typescript": "5.9.3",
     "wrangler": "^4.169.0"
-  }
+  },
+  "private": true
 }

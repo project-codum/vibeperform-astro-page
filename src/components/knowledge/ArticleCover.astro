@@ -1,0 +1,28 @@
+---
+import AiImageFrame from './AiImageFrame.astro';
+import ResponsiveBlogImage from './ResponsiveBlogImage.astro';
+import type { Locale } from '../../lib/siteMetadata';
+import type { ComponentProps } from 'astro/types';
+
+interface Props {
+  image: ComponentProps<typeof ResponsiveBlogImage>['image'] & {
+    coverImageDisclosure?: string | false;
+  };
+  locale: Locale;
+  variant: 'featured' | 'list' | 'post';
+}
+const { image, locale, variant } = Astro.props;
+const sizes = {
+  featured:
+    '(max-width: 700px) calc(100vw - 52px), (max-width: 900px) 90vw, (max-width: 1288px) 45vw, 583px',
+  list: '(max-width: 700px) calc(100vw - 52px), (max-width: 900px) 180px, 260px',
+  post: '(max-width: 700px) calc(100vw - 52px), (max-width: 1288px) 90vw, 1160px',
+};
+const label =
+  image.coverImageDisclosure ??
+  (locale === 'de' ? 'KI-generierte Illustration' : 'AI-generated illustration');
+---
+
+<AiImageFrame label={label}>
+  <ResponsiveBlogImage image={image} sizes={sizes[variant]} priority={variant === 'post'} />
+</AiImageFrame>

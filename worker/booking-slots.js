@@ -10,9 +10,17 @@ export function bookingRules(env) {
     days: Number(env.BOOKING_DAYS_AHEAD ?? 21),
   };
   const { duration, buffer, lead, days } = rules;
-  if (!Object.values(rules).every(Number.isInteger)
-    || duration < 15 || duration > 180 || buffer < 0 || buffer > 60 || lead < 0
-    || days < 1 || days > 31 || lead >= days * 24) {
+  if (
+    !Object.values(rules).every(Number.isInteger) ||
+    duration < 15 ||
+    duration > 180 ||
+    buffer < 0 ||
+    buffer > 60 ||
+    lead < 0 ||
+    days < 1 ||
+    days > 31 ||
+    lead >= days * 24
+  ) {
     throw new Error('Invalid booking rules');
   }
   return rules;
@@ -31,12 +39,16 @@ export function bookingSlots(rules, now, windows) {
   for (const window of windows) {
     const stepsToStart = Math.max(0, Math.ceil((range.start - window.start) / step));
     const latestEnd = Math.min(window.end, range.end);
-    for (let start = window.start + stepsToStart * step; start + duration <= latestEnd; start += step) {
+    for (
+      let start = window.start + stepsToStart * step;
+      start + duration <= latestEnd;
+      start += step
+    ) {
       starts.add(start);
     }
   }
 
-  return [...starts].sort((a, b) => a - b).map(start => ({ start, end: start + duration }));
+  return [...starts].sort((a, b) => a - b).map((start) => ({ start, end: start + duration }));
 }
 
 export function isFree(slot, busy, buffer) {

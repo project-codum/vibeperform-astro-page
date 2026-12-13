@@ -1,6 +1,6 @@
 # VibePerform: Architektur und Betrieb
 
-Stand: 09.09.2026. Zentrale technische Übersicht für `vibeperform-astro-page`.
+Technische Übersicht für `vibeperform-astro-page` vom 9. September 2026. Angaben zu PR-Prüfungen, lokaler Vorschau und Indexierung aktualisiert am 13. Dezember 2026.
 
 ## Zuständigkeiten
 
@@ -59,7 +59,7 @@ Vor DNS- oder Nameserveränderungen die vollständige bestehende Zone sichern un
 
 | Workflow | Auslöser | Wirkung |
 | --- | --- | --- |
-| [`test.yml`](../.github/workflows/test.yml) | Pull Request nach `master` | Node 24, `npm ci`, `npm test`; kein Deployment |
+| [`test.yml`](../.github/workflows/test.yml) | Pull Request nach `master` | Node 24, `npm ci`, Format- und Typprüfung, Build, Node-Tests, Reservetests und Playwright in Chromium |
 | [`cloudflare.yml`](../.github/workflows/cloudflare.yml) | Push nach `master` oder manueller Start | Build/Tests, D1-Migrationen, Worker/Assets veröffentlichen, Live-Prüfung |
 | [`deploy.yml`](../.github/workflows/deploy.yml) | Push nach `master` oder manueller Start | Separater Astro-Build und Veröffentlichung auf GitHub Pages |
 
@@ -98,6 +98,8 @@ Danach in einem zweiten Terminal:
 npm run verify:live -- http://127.0.0.1:8787
 ```
 
+Bei `127.0.0.1`, `localhost` und `[::1]` müssen Weiterleitungen beim gewählten lokalen Host und Port bleiben. Auch bei automatisch umgeleiteten Dateien wie `/404.html` prüft das Skript vor jedem Abruf das Ziel. Die produktive Prüfung erwartet weiterhin `https://www.vibeperform.com` als kanonisches Ziel.
+
 Lokale Tests beweisen keinen echten E-Mail-Eingang. Live-Testanfragen sind echte gespeicherte Anfragen und müssen eindeutig als Test gekennzeichnet sein. Der Zustellstatus steht in D1; der tatsächliche Posteingang wird getrennt geprüft. Ein erfolgreicher Formularabschluss bestätigt zunächst die Speicherung.
 
 ## Terminbuchung
@@ -132,10 +134,12 @@ Zur Abnahme zuerst einen vorhandenen blockierten Zeitraum und eine freie Zeit mi
 - **Datenbankwiederherstellung:** Eine getestete Wiederherstellungsprozedur, feste Aufbewahrungs-/Löschfristen und ein automatischer Alarm für dauerhaft offene Mails sind noch nicht dokumentiert bzw. implementiert. Diese Übersicht behauptet dafür keine Absicherung.
 - **Kosten:** Es wurde kein kostenpflichtiger Tarif gebucht. Worker, D1 und weitere Dienste haben eigene Freikontingente; diese Architektur bedeutet keine unbegrenzte Gratisnutzung. Aktuelle Nutzung und Grenzen vor Wachstum im Anbieter-Konto prüfen.
 
-## Aktueller Nachweis und offene Aktivierungen
+## Indexierung der Handwerksseiten
+
+Beide [Sprachfassungen](website-service-seo-review.md) erlauben die Indexierung und stehen in der Sitemap. Der folgende Veröffentlichungsnachweis beschreibt den früheren Stand.
+
+## Veröffentlichungsnachweis vom 9. September 2026
 
 PR [#33](https://github.com/project-codum/vibeperform-astro-page/pull/33) wurde nach `master` gemergt. Der [Produktionslauf](https://github.com/project-codum/vibeperform-astro-page/actions/runs/34353859947) für Commit `b021b38` ist erfolgreich: 29 Tests, Migrationen, Deployment und Live-Prüfung. Im Veröffentlichungsdurchlauf wurden 128 öffentliche Dateien und 24/24 Sitemap-Ziele geprüft. Eine ausdrücklich freigegebene Testanfrage erreichte contact@vibeperform.com im Google-Posteingang; Details stehen im Zustelldokument.
-
-Die Handwerk-Landingpage bleibt öffentlich erreichbar, aber `noindex, follow`. Für Suchfreigabe Metadaten, `public/_headers` und Discovery-Generator gemeinsam anpassen. Clarity-Code ist veröffentlicht, bleibt ohne Projekt-ID und passende Einwilligung deaktiviert. Die gezeigte Heatmap ist eine Illustration. Ein produktiver agentischer Optimierungs-Loop ist noch nicht angebunden.
 
 Weiterführend: [Landingpage](website-service-landingpage.md), [Formularzustellung](website-inquiry-email.md), [Clarity](microsoft-clarity.md), [SEO-Prüfung](website-service-seo-review.md).
