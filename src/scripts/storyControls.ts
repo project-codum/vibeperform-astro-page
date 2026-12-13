@@ -25,9 +25,13 @@ export function mountStoryControls(
     controls.toggleAttribute('data-docked', dock);
     if (animate && !reducedMotion.matches) {
       const distance = previousTop - controls.getBoundingClientRect().top;
-      docking = controls.animate([{ transform: 'translateY(' + distance + 'px)' }, { transform: 'none' }], {
-        duration: 400, easing: 'cubic-bezier(.22,.68,.22,1)',
-      });
+      docking = controls.animate(
+        [{ transform: 'translateY(' + distance + 'px)' }, { transform: 'none' }],
+        {
+          duration: 400,
+          easing: 'cubic-bezier(.22,.68,.22,1)',
+        },
+      );
     }
   }
 
@@ -39,7 +43,7 @@ export function mountStoryControls(
 
   function showChapter(position: number) {
     current = position;
-    chapterCount.textContent = (position + 1) + ' / ' + chapterNames.length;
+    chapterCount.textContent = position + 1 + ' / ' + chapterNames.length;
     currentChapter.textContent = chapterNames[position];
     choices.forEach((button, i) => {
       if (i === position) button.setAttribute('aria-current', 'step');
@@ -48,34 +52,40 @@ export function mountStoryControls(
   }
 
   index.addEventListener('click', () => setMenu(menu.inert));
-  controls.addEventListener('keydown', event => {
+  controls.addEventListener('keydown', (event) => {
     const at = choices.indexOf(document.activeElement as HTMLButtonElement);
     if (event.key === 'Escape' && !menu.inert) {
       setMenu(false);
       index.focus({ preventScroll: true });
-    } else if ((at >= 0 || event.target === index) && ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+    } else if (
+      (at >= 0 || event.target === index) &&
+      ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)
+    ) {
       event.preventDefault();
       setMenu(true);
       let next = current;
       if (event.key === 'Home') next = 0;
       else if (event.key === 'End') next = choices.length - 1;
-      else if (at >= 0) next = (at + (event.key === 'ArrowUp' ? -1 : 1) + choices.length) % choices.length;
+      else if (at >= 0)
+        next = (at + (event.key === 'ArrowUp' ? -1 : 1) + choices.length) % choices.length;
       choices[next].focus({ preventScroll: true });
     }
   });
-  document.addEventListener('pointerdown', event => {
+  document.addEventListener('pointerdown', (event) => {
     if (!controls.contains(event.target as Node)) setMenu(false);
   });
-  controls.addEventListener('focusout', event => {
+  controls.addEventListener('focusout', (event) => {
     if (!controls.contains(event.relatedTarget as Node)) setMenu(false);
   });
-  menu.addEventListener('wheel', event => event.stopPropagation(), { passive: true });
-  menu.addEventListener('touchmove', event => event.stopPropagation(), { passive: true });
-  choices.forEach((button, position) => button.addEventListener('click', () => {
-    index.focus({ preventScroll: true });
-    setMenu(false);
-    selectChapter(position);
-  }));
+  menu.addEventListener('wheel', (event) => event.stopPropagation(), { passive: true });
+  menu.addEventListener('touchmove', (event) => event.stopPropagation(), { passive: true });
+  choices.forEach((button, position) =>
+    button.addEventListener('click', () => {
+      index.focus({ preventScroll: true });
+      setMenu(false);
+      selectChapter(position);
+    }),
+  );
 
   controls.hidden = false;
   place(false);

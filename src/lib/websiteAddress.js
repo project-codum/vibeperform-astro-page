@@ -8,7 +8,8 @@ export function parseWebsiteAddress(value) {
     // IP literals, custom ports or single-label intranet hostnames.
     const hostname = url.hostname.replace(/\.$/, '');
     if (url.username || url.password || url.port || hostname.length > 253) return null;
-    if (!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/i.test(hostname)) return null;
+    if (!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}$/i.test(hostname))
+      return null;
     if (/\.(?:local|localhost|internal|test|invalid|example|onion)$/i.test(hostname)) return null;
 
     // Use HTTPS for the iframe even when an address was entered as HTTP.

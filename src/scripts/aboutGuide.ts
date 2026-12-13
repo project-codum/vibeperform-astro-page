@@ -14,9 +14,12 @@ export function mountAboutGuide(hero: HTMLElement) {
   const sound = bar.querySelector<HTMLButtonElement>('[data-sound]')!;
   const meter = bar.querySelector<HTMLElement>('[data-meter]')!;
   const feedback = bar.querySelector<HTMLElement>('[data-feedback]')!;
-  const names = Array.from(bar.querySelectorAll('[data-choice]'), choice => choice.children[1].textContent!);
+  const names = Array.from(
+    bar.querySelectorAll('[data-choice]'),
+    (choice) => choice.children[1].textContent!,
+  );
   const cues: GuideCue[] = JSON.parse(audio.dataset.cues!);
-  const caption = cues.find(cue => cue.caption)?.caption;
+  const caption = cues.find((cue) => cue.caption)?.caption;
   const german = audio.lang === 'de';
   const listen = play.textContent!;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -30,13 +33,18 @@ export function mountAboutGuide(hero: HTMLElement) {
   let readingManually = false;
   let activeText: HTMLElement | undefined;
 
-  const controls = mountStoryControls(hero, names, () => started || scrollY > 2, position => {
-    readingManually = false;
-    const index = cues.findIndex(cue => cue.chapter === position);
-    audio.currentTime = cues[index].start;
-    followCue(index, true, true);
-    sync();
-  });
+  const controls = mountStoryControls(
+    hero,
+    names,
+    () => started || scrollY > 2,
+    (position) => {
+      readingManually = false;
+      const index = cues.findIndex((cue) => cue.chapter === position);
+      audio.currentTime = cues[index].start;
+      followCue(index, true, true);
+      sync();
+    },
+  );
 
   function stopScroll() {
     cancelAnimationFrame(scrollFrame);
@@ -46,18 +54,29 @@ export function mountAboutGuide(hero: HTMLElement) {
   function updateCaption() {
     if (!caption || !purposeStage?.hasAttribute('data-guided-purpose')) return;
     const time = audio.currentTime;
-    const word = caption.words.findLastIndex(start => start <= time);
+    const word = caption.words.findLastIndex((start) => start <= time);
     // Stop just before the next word until its own onset. The shared reveal
     // settles a word within the first 0.8 of its progress interval.
     const fraction = word < 0 ? 0 : Math.min(0.95, (time - caption.words[word]) / 0.16);
-    const progress = readingManually || motion.matches || time >= caption.end ? 1 : (word + fraction) / caption.words.length;
+    const progress =
+      readingManually || motion.matches || time >= caption.end
+        ? 1
+        : (word + fraction) / caption.words.length;
     if (progress === lastCaptionProgress) return;
     lastCaptionProgress = progress;
     purposeStage.dispatchEvent(new CustomEvent('purpose:audio-progress', { detail: progress }));
   }
 
   function scheduleCaption() {
-    if (captionFrame || audio.paused || !caption || audio.currentTime >= caption.end || motion.matches || readingManually) return;
+    if (
+      captionFrame ||
+      audio.paused ||
+      !caption ||
+      audio.currentTime >= caption.end ||
+      motion.matches ||
+      readingManually
+    )
+      return;
     captionFrame = requestAnimationFrame(() => {
       captionFrame = 0;
       updateCaption();
@@ -115,7 +134,7 @@ export function mountAboutGuide(hero: HTMLElement) {
       activeText = target;
     }
     if (chapterChanged || reposition) {
-      const anchor = cues.find(entry => entry.chapter === chapter)?.anchor;
+      const anchor = cues.find((entry) => entry.chapter === chapter)?.anchor;
       const chapterTarget = anchor && document.getElementById(anchor);
       if (chapterTarget) scrollToText(chapterTarget);
     }
@@ -123,19 +142,33 @@ export function mountAboutGuide(hero: HTMLElement) {
 
   function sync(reposition = false) {
     const { currentTime, duration, ended, muted, paused } = audio;
-    play.textContent = !paused ? 'Pause'
-      : ended ? (german ? 'Noch einmal' : 'Play again')
-      : currentTime > 0 ? (german ? 'Weiter' : 'Resume') : listen;
-    sound.textContent = muted ? (german ? 'Ton an' : 'Unmute') : (german ? 'Ton aus' : 'Mute');
-    meter.style.transform = 'scaleX(' + (Number.isFinite(duration) && duration > 0 ? currentTime / duration : 0) + ')';
-    const index = Math.max(0, cues.findLastIndex(cue => cue.start <= currentTime + 0.04));
+    play.textContent = !paused
+      ? 'Pause'
+      : ended
+        ? german
+          ? 'Noch einmal'
+          : 'Play again'
+        : currentTime > 0
+          ? german
+            ? 'Weiter'
+            : 'Resume'
+          : listen;
+    sound.textContent = muted ? (german ? 'Ton an' : 'Unmute') : german ? 'Ton aus' : 'Mute';
+    meter.style.transform =
+      'scaleX(' + (Number.isFinite(duration) && duration > 0 ? currentTime / duration : 0) + ')';
+    const index = Math.max(
+      0,
+      cues.findLastIndex((cue) => cue.start <= currentTime + 0.04),
+    );
     if (reposition || index !== cueIndex) followCue(index, reposition || !paused, reposition);
     updateCaption();
     scheduleCaption();
   }
 
   function reportError() {
-    feedback.textContent = german ? 'Die Aufnahme konnte nicht abgespielt werden.' : 'The recording could not be played.';
+    feedback.textContent = german
+      ? 'Die Aufnahme konnte nicht abgespielt werden.'
+      : 'The recording could not be played.';
     feedback.hidden = false;
     stopScroll();
     sync();
@@ -151,7 +184,9 @@ export function mountAboutGuide(hero: HTMLElement) {
     if (audio.ended) audio.currentTime = 0;
     void audio.play().catch(reportError);
   });
-  sound.addEventListener('click', () => { audio.muted = !audio.muted; });
+  sound.addEventListener('click', () => {
+    audio.muted = !audio.muted;
+  });
   audio.addEventListener('play', () => {
     started = true;
     readingManually = false;
@@ -172,7 +207,7 @@ export function mountAboutGuide(hero: HTMLElement) {
     scheduleCaption();
   });
 
-  if (cues.some(cue => cue.anchor)) {
+  if (cues.some((cue) => cue.anchor)) {
     const takeOver = (event: Event) => {
       if (bar.contains(event.target as Node)) return;
       stopScroll();
@@ -183,15 +218,27 @@ export function mountAboutGuide(hero: HTMLElement) {
     const passive = { capture: true, passive: true };
     window.addEventListener('wheel', takeOver, passive);
     window.addEventListener('touchmove', takeOver, passive);
-    window.addEventListener('keydown', event => {
-      if (event.defaultPrevented || !['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) return;
-      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, button, a, summary, [contenteditable]')) return;
+    window.addEventListener('keydown', (event) => {
+      if (
+        event.defaultPrevented ||
+        !['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)
+      )
+        return;
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.closest('input, textarea, select, button, a, summary, [contenteditable]')
+      )
+        return;
       takeOver(event);
     });
   }
-  window.addEventListener('scroll', () => {
-    if (!started) controls.place();
-  }, { passive: true });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!started) controls.place();
+    },
+    { passive: true },
+  );
   window.addEventListener('pagehide', () => {
     stopScroll();
     stopCaption();

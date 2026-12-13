@@ -41,7 +41,8 @@ export function mountInternetIntro(intro: HTMLDialogElement) {
       const star = stars[index];
       const distance = ((star.distance + travel * (0.55 + star.size * 0.3)) % 1) * radius;
       const tail = Math.max(0, distance - 0.9 - distance * warp * 0.28);
-      context.globalAlpha = star.alpha * Math.min(1, distance / (radius * 0.18)) * (0.72 + warp * 0.28);
+      context.globalAlpha =
+        star.alpha * Math.min(1, distance / (radius * 0.18)) * (0.72 + warp * 0.28);
       context.lineWidth = star.size * (0.7 + 0.4 * warp);
       context.strokeStyle = warp > 0.25 ? star.color : '#f6f0ff';
       context.beginPath();
@@ -69,16 +70,24 @@ export function mountInternetIntro(intro: HTMLDialogElement) {
     if (intro.open) intro.close();
   };
 
-  intro.addEventListener('close', () => {
-    cancelAnimationFrame(frame);
-    animations.forEach(animation => animation.cancel());
-    resizeObserver.disconnect();
-    events.abort();
-    delete intro.dataset.introPhase;
-  }, { once: true });
-  motion.addEventListener('change', () => {
-    if (motion.matches) close();
-  }, { signal: events.signal });
+  intro.addEventListener(
+    'close',
+    () => {
+      cancelAnimationFrame(frame);
+      animations.forEach((animation) => animation.cancel());
+      resizeObserver.disconnect();
+      events.abort();
+      delete intro.dataset.introPhase;
+    },
+    { once: true },
+  );
+  motion.addEventListener(
+    'change',
+    () => {
+      if (motion.matches) close();
+    },
+    { signal: events.signal },
+  );
   window.addEventListener('pagehide', close, { signal: events.signal });
 
   function tick(now: number) {
@@ -90,7 +99,9 @@ export function mountInternetIntro(intro: HTMLDialogElement) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       intro.dataset.introPhase = 'landing';
       const fade = intro.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: fadeDuration, easing: 'ease-out', fill: 'forwards',
+        duration: fadeDuration,
+        easing: 'ease-out',
+        fill: 'forwards',
       });
       animations.push(fade);
       void fade.finished.then(close, close);
@@ -106,13 +117,21 @@ export function mountInternetIntro(intro: HTMLDialogElement) {
     let delay = 0;
     words.forEach((word, index) => {
       const duration = wordDurations[index];
-      const animation = word.animate([
-        { transform: 'translateZ(-1600px)', opacity: 0, offset: 0, easing: 'ease-out' },
-        { transform: 'translateZ(-260px)', opacity: 1, offset: 0.24 },
-        { transform: 'translateZ(42px)', opacity: 1, offset: 0.67, easing: 'cubic-bezier(.6,0,1,.65)' },
-        { transform: 'translateZ(810px)', opacity: 1, offset: 0.92 },
-        { transform: 'translateZ(855px)', opacity: 0, offset: 1 },
-      ], { delay, duration });
+      const animation = word.animate(
+        [
+          { transform: 'translateZ(-1600px)', opacity: 0, offset: 0, easing: 'ease-out' },
+          { transform: 'translateZ(-260px)', opacity: 1, offset: 0.24 },
+          {
+            transform: 'translateZ(42px)',
+            opacity: 1,
+            offset: 0.67,
+            easing: 'cubic-bezier(.6,0,1,.65)',
+          },
+          { transform: 'translateZ(810px)', opacity: 1, offset: 0.92 },
+          { transform: 'translateZ(855px)', opacity: 0, offset: 1 },
+        ],
+        { delay, duration },
+      );
       animations.push(animation);
       delay += duration;
     });

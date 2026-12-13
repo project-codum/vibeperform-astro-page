@@ -7,7 +7,7 @@ async function htmlFiles(dir) {
   const files = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) files.push(...await htmlFiles(path));
+    if (entry.isDirectory()) files.push(...(await htmlFiles(path)));
     else if (path.endsWith('.html')) files.push(path);
   }
   return files;
@@ -18,8 +18,12 @@ test('every built page uses current logo artwork, with no old Lottie replacement
   let branded = 0;
   for (const file of pages) {
     const html = await readFile(file, 'utf8');
-    assert.doesNotMatch(html, /(?:src|srcset|data-logo-lottie)=["'][^"']*vibeperform-logo(?:\.png|-alive\.json)/, file);
-    for (const [,src] of html.matchAll(/<img[^>]+src="([^"]*vibeperform-logo[^"]*)"/g)) {
+    assert.doesNotMatch(
+      html,
+      /(?:src|srcset|data-logo-lottie)=["'][^"']*vibeperform-logo(?:\.png|-alive\.json)/,
+      file,
+    );
+    for (const [, src] of html.matchAll(/<img[^>]+src="([^"]*vibeperform-logo[^"]*)"/g)) {
       assert.match(src, /vibeperform-logo-a-20261020-(?:hell|dunkel)\.svg$/, file);
       branded++;
     }
@@ -27,8 +31,12 @@ test('every built page uses current logo artwork, with no old Lottie replacement
   assert.ok(branded >= 60, 'shared headers and footers are present');
 });
 test('background variants have identical Logo A geometry and native colors', async () => {
-  const variants = await Promise.all(['hell','dunkel','lila'].map(v => readFile(new URL(`../public/vibeperform-logo-a-20261020-${v}.svg`,import.meta.url),'utf8')));
-  const geometry = svg => [...svg.matchAll(/\sd="([^"]+)"/g)].map(m=>m[1]);
+  const variants = await Promise.all(
+    ['hell', 'dunkel', 'lila'].map((v) =>
+      readFile(new URL(`../public/vibeperform-logo-a-20261020-${v}.svg`, import.meta.url), 'utf8'),
+    ),
+  );
+  const geometry = (svg) => [...svg.matchAll(/\sd="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(geometry(variants[0]).length, 3);
   for (const svg of variants) {
     assert.match(svg, /viewBox="0 0 224 132"/);

@@ -11,7 +11,10 @@ export function mountSmoothScroll() {
   // Advance only while easing a gesture or anchor navigation, never while idle.
   const tick = (time: number) => {
     frame = 0;
-    if (!lenis || document.hidden) { lastFrameTime = 0; return; }
+    if (!lenis || document.hidden) {
+      lastFrameTime = 0;
+      return;
+    }
     animationTime += lastFrameTime ? Math.min(time - lastFrameTime, 64) : 1000 / 60;
     lastFrameTime = time;
     lenis.raf(animationTime);
@@ -30,10 +33,13 @@ export function mountSmoothScroll() {
   const syncLock = () => {
     if (!lenis) return;
     const root = document.documentElement;
-    const locked = root.classList.contains('hcs-dialog-open') ||
+    const locked =
+      root.classList.contains('hcs-dialog-open') ||
       !!document.querySelector('dialog:modal') ||
-      root.style.overflow === 'hidden' || root.style.overflowY === 'hidden' ||
-      document.body.style.overflow === 'hidden' || document.body.style.overflowY === 'hidden';
+      root.style.overflow === 'hidden' ||
+      root.style.overflowY === 'hidden' ||
+      document.body.style.overflow === 'hidden' ||
+      document.body.style.overflowY === 'hidden';
     if (locked) lenis.stop();
     else lenis.start();
   };
@@ -53,7 +59,7 @@ export function mountSmoothScroll() {
         // The handler below also preserves URL history and keyboard focus.
         anchors: false,
         stopInertiaOnNavigate: true,
-        prevent: node => node.matches('dialog, [data-booking-calendar]'),
+        prevent: (node) => node.matches('dialog, [data-booking-calendar]'),
       });
       lenis.on('virtual-scroll', ({ event }) => {
         if (event.type === 'wheel') wake();
@@ -64,19 +70,39 @@ export function mountSmoothScroll() {
 
   const cancelInertia = () => lenis?.scrollTo(window.scrollY, { immediate: true });
   const onKeyDown = (event: KeyboardEvent) => {
-    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) cancelInertia();
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key))
+      cancelInertia();
   };
 
   const onAnchor = (event: MouseEvent) => {
-    if (!lenis || lenis.isStopped || event.defaultPrevented || event.button !== 0 ||
-      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.composedPath().find(node => node instanceof HTMLAnchorElement) as HTMLAnchorElement | undefined;
+    if (
+      !lenis ||
+      lenis.isStopped ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    const link = event.composedPath().find((node) => node instanceof HTMLAnchorElement) as
+      HTMLAnchorElement | undefined;
     if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
     const url = new URL(link.href, location.href);
-    if (url.origin !== location.origin || url.pathname !== location.pathname ||
-      url.search !== location.search || !url.hash) return;
+    if (
+      url.origin !== location.origin ||
+      url.pathname !== location.pathname ||
+      url.search !== location.search ||
+      !url.hash
+    )
+      return;
     let id: string;
-    try { id = decodeURIComponent(url.hash.slice(1)); } catch { return; }
+    try {
+      id = decodeURIComponent(url.hash.slice(1));
+    } catch {
+      return;
+    }
     const target = document.getElementById(id);
     if (!target) return;
     event.preventDefault();
@@ -93,7 +119,10 @@ export function mountSmoothScroll() {
         if (temporaryTabindex) target.setAttribute('tabindex', '-1');
         target.focus({ preventScroll: true });
         if (temporaryTabindex) {
-          if (document.activeElement === target) target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+          if (document.activeElement === target)
+            target.addEventListener('blur', () => target.removeAttribute('tabindex'), {
+              once: true,
+            });
           else target.removeAttribute('tabindex');
         }
       },
@@ -101,11 +130,17 @@ export function mountSmoothScroll() {
   };
 
   const onVisibility = () => {
-    if (document.hidden) { cancelInertia(); pause(); }
+    if (document.hidden) {
+      cancelInertia();
+      pause();
+    }
   };
   document.addEventListener('visibilitychange', onVisibility);
   const locks = new MutationObserver(syncLock);
-  locks.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+  locks.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'style'],
+  });
   locks.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'] });
   // Native dialogs may be added dynamically, or closed with Escape.
   const dialogs = new MutationObserver(syncLock);
