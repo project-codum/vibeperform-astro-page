@@ -46,9 +46,17 @@ Astro zeigt die lokale URL im Terminal an. `/` liefert die deutsche Startseite m
 npm run format:check
 npm run check:types
 npm test
+npm run test:reserve
+npx playwright install --only-shell chromium
+npm run test:browser
 ```
 
-`npm run format` formatiert den Quellcode mit Prettier. `npm test` baut die Website neu und prüft die erzeugten Seiten sowie die Worker-Logik. Die [Tests zum Seitenrahmen](tests/site-document.test.mjs) prüfen unter anderem Sprachwechsel, FAQ, Artikel, Buchung und Handwerkerformular. Bei Änderungen an Navigation, Formularen oder Animationen zusätzlich beide Sprachen am Smartphone und Desktop durchgehen.
+- `npm run format` formatiert den Quellcode mit Prettier.
+- `npm test` baut die Website und prüft das erzeugte HTML, Markdown und die Worker-Logik. Die [Routenliste](tests/helpers/routes.mjs) legt Sprachziele und Seiten mit Kalender unabhängig vom generierten HTML fest.
+- `npm run test:reserve` prüft separat die derzeit inaktiven Komponenten für Clarity, die alte Projektgalerie und die frühere Startseitenanimation.
+- `npm run test:browser` startet die Astro-Vorschau auf `127.0.0.1:4397` und prüft den letzten Build in Chromium mit Desktop- und Smartphone-Ansicht. Nach Änderungen zuerst `npm test` ausführen. Chromium einmal nach der Installation und erneut nach Playwright-Updates installieren.
+
+Der [PR-Workflow](.github/workflows/test.yml) führt alle drei Testsuiten aus. Die [Browsertests](tests/browser) simulieren API-Antworten und blockieren externe Verbindungen. Es werden keine Termine gebucht oder Nachrichten verschickt. Bei Änderungen an Animationen und Layout die Darstellung zusätzlich auf echten Geräten prüfen.
 
 ## Betrieb und Veröffentlichung
 

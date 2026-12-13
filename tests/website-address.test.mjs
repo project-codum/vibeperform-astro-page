@@ -15,7 +15,9 @@ test('public website addresses support bare domains, paths and international nam
 });
 
 test('the preview rejects non-web URLs, credentials, custom ports and local addresses', () => {
+  assert.equal(parseWebsiteAddress('https://example.org/').href, 'https://example.org/');
   for (const address of [
+    'https://example.org:8443/',
     'javascript:alert(1)',
     'file:///tmp/test',
     'localhost',

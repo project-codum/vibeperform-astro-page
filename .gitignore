@@ -34,3 +34,7 @@ pnpm-debug.log*
 
 # local isolated build caches
 .cache/
+
+# Playwright
+/test-results/
+/playwright-report/

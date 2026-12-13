@@ -3,12 +3,8 @@ import { access, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import {
-  handleRequest,
-  markdownPath,
-  preferredType,
-  REDIRECTS,
-} from '../worker/accept-markdown.js';
+import { canonical, parseHtml } from './helpers/html.mjs';
+import { handleRequest, markdownPath, preferredType } from '../worker/accept-markdown.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -102,7 +98,7 @@ test('root and German homepage contain substantial no-JavaScript content', async
     assert.ok(textContent(html).length >= 500, `${relativePath} has at least 500 text characters`);
     assert.doesNotMatch(html, /http-equiv=["']refresh["']/i);
     assert.doesNotMatch(html, /window\.location\.replace|window\.location\.href\s*=/i);
-    assert.match(html, /<link rel="canonical" href="https:\/\/www\.vibeperform\.com\/de\/">/);
+    assert.equal(canonical(parseHtml(html), relativePath), 'https://www.vibeperform.com/de/');
   }
 });
 
@@ -187,7 +183,17 @@ test('both potential-analysis pages are indexable and expose matching HTML, Serv
 });
 
 test('legacy redirects use HTTP 301 and retain campaign queries', async () => {
-  for (const [from, to] of Object.entries(REDIRECTS)) {
+  const destinations = {
+    '/about-us': '/en/about-us/',
+    '/ai-strategy': '/en/ai-strategy/',
+    '/workshops': '/en/workshops/',
+    '/blog': '/en/blog/',
+    '/blog/ai-reasoning-competitive-advantage': '/en/blog/ai-reasoning-competitive-advantage/',
+    '/explore-workshop': '/en/workshop/explore-workshop/',
+    '/de/explore-workshop': '/de/workshop/explore-workshop/',
+    '/en/explore-workshop': '/en/workshop/explore-workshop/',
+  };
+  for (const [from, to] of Object.entries(destinations)) {
     for (const suffix of ['', '/']) {
       const response = await handleRequest(
         new Request(`https://www.vibeperform.com${from}${suffix}?utm_source=test`),

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { installClarity } from '../src/scripts/clarity-consent.js';
+import { installClarity } from '../../src/scripts/clarity-consent.js';
 function fixture(hostname = 'www.vibeperform.com', data) {
   const events = {},
     scripts = [];

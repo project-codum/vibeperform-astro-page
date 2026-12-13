@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { canonical as canonicalHref, parseHtml } from './helpers/html.mjs';
+
 const load = (route) => readFile(new URL(`../dist${route}index.html`, import.meta.url), 'utf8');
 for (const [locale, route] of [
   ['de', '/de/website-erstellen-lassen/'],
@@ -19,7 +21,7 @@ for (const [locale, route] of [
     );
     assert.doesNotMatch(html, /name="robots" content="noindex/);
     assert.match(preview, /name="robots" content="noindex, follow"/);
-    assert.ok(preview.includes(`rel="canonical" href="https://www.vibeperform.com${route}"`));
+    assert.equal(canonicalHref(parseHtml(preview), route), `https://www.vibeperform.com${route}`);
     assert.ok(preview.includes(`href="${route}#umfang"`));
     assert.ok(!sitemap.includes(`${route}v2/`));
     assert.equal((html.match(/<h1\b/g) || []).length, 1);

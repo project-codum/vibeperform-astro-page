@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { attr, elements, hasClass, parseHtml, single, tag } from './helpers/html.mjs';
 
 for (const locale of ['de', 'en']) {
   test(`${locale}: phone-to-project story follows the guiding principle and links to the guide`, async () => {
@@ -11,6 +12,14 @@ for (const locale of ['de', 'en']) {
     const situations = html.indexOf('id="situationen"');
     assert.ok(gallery >= 0 && gallery < purpose && purpose < situations && situations < section);
     const showcase = html.slice(section, html.indexOf('id="leistungen"'));
+    const article = single(parseHtml(showcase), hasClass('project-visibility__article'), locale);
+    const guide = single([...elements(article)], tag('a'), locale);
+    assert.equal(
+      attr(guide, 'href'),
+      locale === 'de'
+        ? '/de/blog/handwerker-website-inhalte-checkliste/'
+        : '/en/blog/trade-business-website-content-checklist/',
+    );
     if (locale === 'de') {
       assert.doesNotMatch(
         showcase,

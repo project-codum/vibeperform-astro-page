@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { canonical as canonicalHref, parseHtml } from './helpers/html.mjs';
 
 const load = (route) => readFile(new URL(`../dist/${route}/index.html`, import.meta.url), 'utf8');
 
 test('a German article without a translation has only truthful language metadata', async () => {
   const html = await load('de/blog/beste-loesung-neue-webseite');
   assert.match(html, /<html lang="de"/);
-  assert.match(
-    html,
-    /rel="canonical" href="https:\/\/www\.vibeperform\.com\/de\/blog\/beste-loesung-neue-webseite\/"/,
+  assert.equal(
+    canonicalHref(parseHtml(html), 'blog'),
+    'https://www.vibeperform.com/de/blog/beste-loesung-neue-webseite/',
   );
   assert.match(
     html,

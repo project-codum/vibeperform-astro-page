@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { canonical as canonicalHref, parseHtml } from './helpers/html.mjs';
+
 const slug = 'php2shell-sicherheitsluecke-webseite';
 const route = `de/blog/${slug}/`;
 const canonical = `https://www.vibeperform.com/${route}`;
@@ -12,7 +14,7 @@ test('PHP2Shell article is published, discoverable and attributed with a live in
     /<meta name="robots" content="[^"]*noindex|class="kn-draft"|class="bq-preview"/,
   );
   assert.match(html, /<meta property="article:published_time" content="2026-10-23"/);
-  assert.ok(html.includes(`rel="canonical" href="${canonical}"`));
+  assert.equal(canonicalHref(parseHtml(html), route), `${canonical}`);
   assert.ok(html.includes(`rel="alternate" type="text/markdown" href="${canonical}index.md"`));
   assert.match(html, /data-blog-questionnaire data-preview="false"/);
   assert.match(html, /name="contentOwner"/);

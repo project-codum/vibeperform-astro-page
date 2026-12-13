@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { setImmediate as tick } from 'node:timers/promises';
-import { mountCaseStudy } from '../src/scripts/caseStudy.ts';
+import { mountCaseStudy } from '../../src/scripts/caseStudy.ts';
 
 class Element extends EventTarget {
   dataset = {};
@@ -182,13 +181,4 @@ test('contact window closes and returns focus to the opener', (t) => {
   assert.equal(f.dialog.open, false);
   assert.equal(f.doc.focused, f.openers[0]);
   assert(!f.classes.has('hcs-dialog-open'));
-});
-test('built homepages no longer show or link to the HMS Loistl showcase', () => {
-  for (const locale of ['de', 'en']) {
-    const html = readFileSync(new URL(`../dist/${locale}/index.html`, import.meta.url), 'utf8');
-    assert.doesNotMatch(
-      html,
-      /projekt-hms-loistl|data-case-study|data-hcs-dialog|hms-loistl\.de|\/de\/fallstudien\/hms-loistl\//,
-    );
-  }
 });

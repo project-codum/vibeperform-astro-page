@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+const stageTop = 2000;
+const wordCount = 9;
+const leadIn = 64;
+const wordDistance = 150;
+const end = leadIn + wordCount * wordDistance;
 let generation = 0;
 async function fixture(t, reduced = false) {
   const frames = new Map();
@@ -13,7 +18,7 @@ async function fixture(t, reduced = false) {
       this[key] = value;
     },
   });
-  const words = Array.from({ length: 9 }, () => ({ style: style() }));
+  const words = Array.from({ length: wordCount }, () => ({ style: style() }));
   const heading = { dataset: {}, querySelectorAll: () => words };
   const window = new EventTarget();
   window.scrollY = 0;
@@ -26,7 +31,7 @@ async function fixture(t, reduced = false) {
     style: style(),
     dataset: {},
     querySelector: () => pin,
-    getBoundingClientRect: () => ({ top: 2000 - window.scrollY }),
+    getBoundingClientRect: () => ({ top: stageTop - window.scrollY }),
   });
   const values = {
     window,
@@ -58,41 +63,46 @@ async function fixture(t, reduced = false) {
     callbacks.forEach((fn) => fn());
   };
   const scroll = (offset) => {
-    window.scrollY = 2000 + offset;
+    window.scrollY = stageTop + offset;
     window.dispatchEvent(new Event('scroll'));
     flush();
   };
   return { window, words, heading, mission, stage, motion, frames, flush, scroll };
 }
 
-test('first word waits for 64px and subsequent words require 150px each', async (t) => {
+test('caption scroll distance and emphasis follow the design settings', async (t) => {
   const f = await fixture(t);
-  assert.equal(f.stage.style['--purpose-scroll-distance'], '1414px');
-  f.scroll(63);
-  assert(f.words.every((word) => word.style.opacity === '0'));
-  f.scroll(64);
-  assert.equal(f.words[0].style.opacity, '1');
+  assert.equal(f.stage.style['--purpose-scroll-distance'], `${end}px`);
+  f.scroll(leadIn);
   assert.equal(f.words[0].style.transform, 'scale(1.2)');
+});
+
+test('scrolling reveals one word at a time before fading in the mission', async (t) => {
+  const f = await fixture(t);
+  f.scroll(leadIn - 1);
+  assert(f.words.every((word) => word.style.opacity === '0'));
+  f.scroll(leadIn);
+  assert.equal(f.words[0].style.opacity, '1');
   assert.equal(f.words[1].style.opacity, '0');
-  f.scroll(215);
+  f.scroll(leadIn + wordDistance + 1);
   assert.equal(f.words[1].style.opacity, '1');
   assert.equal(f.words[2].style.opacity, '0');
   assert.equal(f.mission.style.opacity, '0');
-  f.scroll(1264);
+  f.scroll(end - wordDistance);
   assert.ok(Math.abs(Number(f.mission.style.opacity) - 0.5) < 1e-9);
 });
 
 test('scroll events coalesce, stop without autoplay, and reverse until completion', async (t) => {
   const f = await fixture(t);
   assert.equal(f.frames.size, 0, 'initial render leaves no background frame running');
-  f.window.scrollY = 2000 + 650;
+  f.window.scrollY = stageTop + 4 * wordDistance;
   for (let i = 0; i < 20; i++) f.window.dispatchEvent(new Event('scroll'));
   assert.equal(f.frames.size, 1);
   f.flush();
   assert.equal(f.frames.size, 0, 'no self-scheduling playback loop');
-  f.scroll(64);
+  f.scroll(leadIn);
   assert.equal(f.words[1].style.opacity, '0');
-  f.scroll(1414);
+  f.scroll(end);
   assert.equal(f.heading.dataset.captionState, 'complete');
   assert(
     f.words.every((word) => word.style.opacity === undefined && word.style.transform === undefined),
@@ -114,13 +124,13 @@ test('reduced motion keeps the complete text static without a scroll stage', asy
 
 test('audio takes over the word reveal and can replay it after manual completion', async (t) => {
   const f = await fixture(t);
-  f.scroll(2000);
+  f.scroll(end);
   assert.equal(f.heading.dataset.captionState, 'complete');
   const audioProgress = (detail) =>
     f.stage.dispatchEvent(new CustomEvent('purpose:audio-progress', { detail }));
   audioProgress(-1);
   assert(f.words.every((word) => word.style.opacity === '0'));
-  audioProgress(2.5 / 9);
+  audioProgress(2.5 / wordCount);
   assert.equal(f.heading.dataset.captionState, 'audio');
   assert.equal(f.words.filter((word) => word.style.opacity === '1').length, 3);
   f.scroll(0);
