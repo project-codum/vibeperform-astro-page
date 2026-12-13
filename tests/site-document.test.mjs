@@ -118,7 +118,7 @@ test('Trade enquiry templates preserve question order, review fields and confirm
           assert.equal(attr(input, 'type'), 'radio');
           return [attr(input, 'value'), textContent(label)];
         }),
-        expected[index].options.map((option) => [option, option]),
+        expected[index].options.map(({ id, label }) => [id, label]),
         file + ' step ' + index,
       );
     }

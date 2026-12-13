@@ -18,8 +18,8 @@ const privacyHref = locale === 'de' ? '/de/datenschutz/' : '/en/privacy/';
         <fieldset class="choices" aria-labelledby="question-title">
           {step.options.map((option) => (
             <label class="choice">
-              <input type="radio" name="answer" value={option} />
-              <span>{option}</span>
+              <input type="radio" name="answer" value={option.id} />
+              <span>{option.label}</span>
             </label>
           ))}
         </fieldset>

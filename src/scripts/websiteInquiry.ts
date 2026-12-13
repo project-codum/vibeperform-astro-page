@@ -34,11 +34,6 @@ if (root) {
     pendingPayload = '';
   const finalStep = c.steps.length - 1;
   const endpoint = root.dataset.inquiryEndpoint ?? '';
-  const ids = {
-    project: ['new', 'improve', 'unsure'],
-    business: ['property-maintenance', 'joinery', 'carpentry', 'construction', 'other'],
-    priority: ['services', 'portfolio', 'enquiries', 'hiring', 'appearance', 'unsure'],
-  };
   const values = ['', '', '', ''];
   function focusQuestion() {
     heading()?.focus({ preventScroll: true });
@@ -55,10 +50,13 @@ if (root) {
       email = question.querySelector<HTMLInputElement>('#email')!.value.trim();
     }
   }
-  const valueText = (i: number) =>
-    i === 1 && values[1] === c.steps[1].options[4] && other
-      ? `${values[1]} · ${other}`
-      : values[i] || c.none;
+  function valueText(index: number) {
+    const current = c.steps[index];
+    const value = values[index];
+    if (!('options' in current)) return value || c.none;
+    const label = current.options.find((option) => option.id === value)?.label ?? c.none;
+    return value === 'other' && other ? `${label} · ${other}` : label;
+  }
   function render(focus = false) {
     error.hidden = true;
     actions.hidden = false;
@@ -69,8 +67,7 @@ if (root) {
     showStep(step);
     if (step === 1) {
       question.querySelector<HTMLInputElement>('#other')!.value = other;
-      question.querySelector<HTMLElement>('#other-wrap')!.hidden =
-        values[1] !== c.steps[1].options[4];
+      question.querySelector<HTMLElement>('#other-wrap')!.hidden = values[1] !== 'other';
     }
     if (step === 3) question.querySelector<HTMLInputElement>('#website')!.value = values[3];
     if (step === finalStep) {
@@ -87,8 +84,7 @@ if (root) {
       radio.addEventListener('change', () => {
         values[step] = radio.value;
         if (step === 1)
-          question.querySelector<HTMLElement>('#other-wrap')!.hidden =
-            radio.value !== c.steps[1].options[4];
+          question.querySelector<HTMLElement>('#other-wrap')!.hidden = radio.value !== 'other';
         error.hidden = true;
       });
     });
@@ -117,10 +113,10 @@ if (root) {
     }
     const payload = {
       locale,
-      projectType: ids.project[c.steps[0].options.findIndex((option) => option === values[0])],
-      businessType: ids.business[c.steps[1].options.findIndex((option) => option === values[1])],
-      otherTrade: values[1] === c.steps[1].options[4] ? other : '',
-      priority: ids.priority[c.steps[2].options.findIndex((option) => option === values[2])],
+      projectType: values[0],
+      businessType: values[1],
+      otherTrade: values[1] === 'other' ? other : '',
+      priority: values[2],
       website: values[3],
       message,
       email,

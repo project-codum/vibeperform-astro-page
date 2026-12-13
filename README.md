@@ -56,6 +56,8 @@ npm run test:browser
 - `npm run test:reserve` prüft separat die derzeit inaktiven Komponenten für Clarity, die alte Projektgalerie und die frühere Startseitenanimation.
 - `npm run test:browser` startet die Astro-Vorschau auf `127.0.0.1:4397` und prüft den letzten Build in Chromium mit Desktop- und Smartphone-Ansicht. Nach Änderungen zuerst `npm test` ausführen. Chromium einmal nach der Installation und erneut nach Playwright-Updates installieren.
 
+Die [Formulartests](tests/browser/forms.spec.mjs) prüfen die übermittelten Antwort-IDs in beiden Sprachen. Die [Tests mit aktiven Animationen](tests/browser/motion.spec.mjs) prüfen den bewegten Web-Check-Button, das Ende und Überspringen des Intros sowie die Auswahl in der Designgalerie.
+
 Der [PR-Workflow](.github/workflows/test.yml) führt alle drei Testsuiten aus. Die [Browsertests](tests/browser) simulieren API-Antworten und blockieren externe Verbindungen. Es werden keine Termine gebucht oder Nachrichten verschickt. Bei Änderungen an Animationen und Layout die Darstellung zusätzlich auf echten Geräten prüfen.
 
 ## Betrieb und Veröffentlichung
@@ -65,6 +67,6 @@ Ein Merge nach `master` löst den produktiven Cloudflare-Workflow einschließlic
 ### Technische Hinweise
 
 - [cloudflare.yml](.github/workflows/cloudflare.yml) verwendet `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID` als GitHub Secrets. Die Produktionsrouten stehen in [wrangler.jsonc](wrangler.jsonc). Das Token benötigt Zugriff auf Worker, D1, Kontoeinstellungen und Routen der vorgesehenen Zone. Vor manuellen Arbeiten das Zielkonto mit `npx wrangler whoami` prüfen.
-- `npm run verify:live -- https://www.vibeperform.com` prüft die veröffentlichten Dateien, Weiterleitungen, Markdown-Auslieferung, Sitemap und Fehlerseiten. Für einen lokalen Worker die lokale Basis-URL übergeben. Die statische Astro-Vorschau enthält keine Weiterleitungslogik des Workers.
+- `npm run verify:live -- https://www.vibeperform.com` prüft die veröffentlichten Dateien, Weiterleitungen, Markdown-Auslieferung, Sitemap und Fehlerseiten. Für den lokalen Worker `npm run preview:worker` starten und in einem zweiten Terminal `npm run verify:live -- http://127.0.0.1:8787` ausführen. Die Prüfung erwartet dann lokale Weiterleitungsziele. Die statische Astro-Vorschau enthält keine Weiterleitungslogik des Workers.
 - Die Website liefert [robots.txt](public/robots.txt) aus. Automatische Ergänzungen von Cloudflare würden den Inhalt verändern. Die Potenzialanalyse steht in der generierten Sitemap. Für Änderungen an der Indexierung Seitendaten, Sitemap und Markdown gemeinsam prüfen.
 - Beim Wechsel des DNS-Anbieters MX-Einträge und Google-Verifizierung erhalten. Für einen Rückfall auf GitHub Pages die dortige Version und die bisherigen DNS-Einträge prüfen. Dieser Weg deckt die statischen Seiten ab. Formulare und Buchungen brauchen weiterhin ein Backend. Ein Worker-Rollback setzt keine D1-Migrationen zurück.

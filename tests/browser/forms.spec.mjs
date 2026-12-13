@@ -5,6 +5,56 @@ const tradeRoutes = {
   en: '/en/websites-for-trade-businesses/',
 };
 
+// Exercise every ID through its visible label. This table is independent of the UI data.
+const tradeChoices = [
+  {
+    projectType: 'new',
+    businessType: 'property-maintenance',
+    priority: 'services',
+    de: ['Eine neue Webseite', 'Hausmeisterservice', 'Leistungen klar erklären'],
+    en: ['A new website', 'Property maintenance', 'Explain services clearly'],
+  },
+  {
+    projectType: 'improve',
+    businessType: 'joinery',
+    priority: 'portfolio',
+    de: ['Bestehende Webseite verbessern', 'Schreinerei', 'Eigene Arbeiten sichtbar machen'],
+    en: ['Improve an existing website', 'Joinery or cabinetmaking', 'Show finished work clearly'],
+  },
+  {
+    projectType: 'unsure',
+    businessType: 'carpentry',
+    priority: 'enquiries',
+    de: ['Noch nicht sicher', 'Zimmerei', 'Passendere Projektanfragen'],
+    en: ['Not sure yet', 'Carpentry or timber construction', 'Better-fit project enquiries'],
+  },
+  {
+    projectType: 'new',
+    businessType: 'construction',
+    priority: 'hiring',
+    de: ['Eine neue Webseite', 'Bauunternehmen', 'Mitarbeiter gewinnen'],
+    en: ['A new website', 'Building contractor', 'Attract new team members'],
+  },
+  {
+    projectType: 'improve',
+    businessType: 'other',
+    priority: 'appearance',
+    de: [
+      'Bestehende Webseite verbessern',
+      'Anderer Handwerksbetrieb',
+      'Den Auftritt modernisieren',
+    ],
+    en: ['Improve an existing website', 'Another trade business', 'Modernise our website'],
+  },
+  {
+    projectType: 'unsure',
+    businessType: 'joinery',
+    priority: 'unsure',
+    de: ['Noch nicht sicher', 'Schreinerei', 'Noch nicht sicher'],
+    en: ['Not sure yet', 'Joinery or cabinetmaking', 'Not sure yet'],
+  },
+];
+
 for (const locale of ['de', 'en']) {
   test.describe(locale, () => {
     test('web check validates the URL and retries a rate-limited request once', async ({
@@ -65,28 +115,58 @@ for (const locale of ['de', 'en']) {
       expect(requests).toEqual([requests[0], requests[0]]);
     });
 
+    for (const choice of tradeChoices) {
+      test(`trade enquiry sends the correct IDs for ${choice.priority}`, async ({ page }) => {
+        const submissions = await mockSubmissions(
+          page,
+          '/api/website-inquiries',
+          ({ requestId }) => ({ json: { status: 'accepted', requestId } }),
+        );
+        await page.goto(tradeRoutes[locale] + '#anfrage');
+        const next = page.locator('#next');
+        const labels = choice[locale];
+        for (const label of labels) {
+          await page.locator('#question .choice').getByText(label, { exact: true }).click();
+          await next.click();
+        }
+        await next.click();
+        await page.locator('.review-answers summary').click();
+        await expect(page.locator('[data-answer]')).toHaveText([...labels, /\S+/]);
+        await page.locator('#email').fill(email);
+        await next.click();
+        await expect(page.locator('#new-inquiry')).toBeVisible();
+        const { projectType, businessType, priority } = choice;
+        expect(submissions).toEqual([
+          expect.objectContaining({ projectType, businessType, priority, locale, email }),
+        ]);
+      });
+    }
+
     test('trade enquiry keeps answers, sends edits and clears the next enquiry', async ({
       page,
     }) => {
-      const requests = await mockSubmissions(page, '/api/website-inquiries', ({ requestId }) => ({
-        json: { status: 'accepted', requestId },
-      }));
+      const requests = await mockSubmissions(
+        page,
+        '/api/website-inquiries',
+        ({ requestId }, attempt) =>
+          attempt === 1 ? { status: 429, json: {} } : { json: { status: 'accepted', requestId } },
+      );
       const otherTrade = 'Test <Firma> & Co.';
       const message = 'Neue Seite <Test> & Bilder';
       await page.goto(tradeRoutes[locale] + '#anfrage');
       const next = page.locator('#next');
-      const choices = page.locator('#question .choice');
+      const choice = (id) => page.locator(`#question .choice:has(input[value="${id}"])`);
       await next.click();
       await expect(page.locator('#form-error')).toBeVisible();
-      await choices.first().click();
+      await choice('new').click();
       await next.click();
       await page.locator('#back').click();
-      await expect(choices.first().locator('input')).toBeChecked();
+      await expect(choice('new').locator('input')).toBeChecked();
       await next.click();
-      await choices.last().click();
+      await choice('other').click();
       await page.locator('#other').fill(otherTrade);
       await next.click();
-      await choices.first().click();
+      await choice('services').click();
       await next.click();
       await page.locator('#website').fill('example.org');
       await next.click();
@@ -102,8 +182,12 @@ for (const locale of ['de', 'en']) {
       await expect(page.locator('#note')).toHaveValue(message);
       await expect(page.locator('[data-answer="3"]')).toHaveText(website);
       await next.click();
+      await expect(page.locator('#form-error')).toBeVisible();
+      await expect(page.locator('#email')).toHaveValue(email);
+      await next.click();
       await expect(page.locator('#new-inquiry')).toBeVisible();
-      expect(requests).toHaveLength(1);
+      expect(requests).toHaveLength(2);
+      expect(requests[1]).toEqual(requests[0]);
       expect(requests[0]).toMatchObject({
         locale,
         email,
@@ -116,8 +200,8 @@ for (const locale of ['de', 'en']) {
       });
       await expect(page.locator('[data-reference]')).toHaveText(requests[0].requestId);
       await page.locator('#new-inquiry').click();
-      await expect(choices.first()).toBeVisible();
-      await expect(choices.locator('input:checked')).toHaveCount(0);
+      await expect(choice('new')).toBeVisible();
+      await expect(page.locator('#question input:checked')).toHaveCount(0);
     });
   });
 }

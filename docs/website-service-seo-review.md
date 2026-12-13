@@ -1,27 +1,22 @@
-# SEO review: Website service landing page
+# Indexierung der Handwerksseiten
 
-Stand: 2026-09-09  
-Scope: `/de/websites-fuer-handwerksbetriebe/` and `/en/websites-for-trade-businesses/`
+## Geprüfter Build vom 13. Dezember 2026
 
-## Ausgangslage
+Beide Sprachfassungen erlauben die Indexierung. Ob eine Suchmaschine eine Seite tatsächlich aufgenommen hat, lässt sich aus dem Build allein nicht ableiten.
 
-- Die Seite ist ein geprüfter Entwurf. `websiteServiceIndexable` bleibt deshalb `false`.
-- Der HTML-Robots-Hinweis bleibt `noindex, follow`; die Seiten werden weiterhin nicht in die Discovery-Dateien aufgenommen.
-- Im `.seo-cache` liegt nur ein älterer Performance-Eintrag für `/de/`; es gibt keinen Seiten- oder Audit-Cache für diese Landingpage.
-- Title und Description stammen aus `src/data/websiteServiceContent.ts`. Nach dem Luna-Review wurden die Titles auf „Websites für Handwerksbetriebe | VibePerform“ bzw. „Websites for trade businesses | VibePerform“ gekürzt; die laufende Betreuung bleibt in der Description erklärt. Zeichenzahlen sind keine feste Google-Grenze.
+| Sprache | URL und Canonical-Pfad | In der Sitemap | Markdown |
+| --- | --- | --- | --- |
+| Deutsch | `/de/websites-fuer-handwerksbetriebe/` | Ja | `index.md` im selben Verzeichnis |
+| Englisch | `/en/websites-for-trade-businesses/` | Ja | `index.md` im selben Verzeichnis |
 
-## Umgesetzt
+- In [websiteServiceContent.ts](../src/data/websiteServiceContent.ts) steht `websiteServiceIndexable` auf `true`. [WebsiteServiceDocument](../src/layouts/WebsiteServiceDocument.astro) übergibt die Einstellung an [AgencyDocument](../src/layouts/AgencyDocument.astro). Für beide Seiten entfällt das `noindex`-Tag.
+- [Die Header-Regeln](../public/_headers) setzen für diese URLs kein `noindex`. Beide Seiten verweisen per `hreflang` auf die jeweils andere Sprachfassung.
+- [Der Generator](../scripts/generate-agent-readable.mjs) erzeugt Sitemap und Markdown separat. Bei Änderungen der Indexierung diese Dateien und die Header gemeinsam mit den Metadaten prüfen.
 
-In `src/layouts/WebsiteServiceDocument.astro`:
+`npm test` baut beide Seiten und prüft [Metadaten und Sitemap](../tests/service-pages.test.mjs). Die [lokale Worker-Prüfung](architecture-and-operations.md#lokale-entwicklung-und-prüfung) kontrolliert zusätzlich die ausgelieferten HTTP-Header und die Markdown-Antworten.
 
-- Robots wird explizit als `noindex, follow` ausgegeben und schaltet bei einer späteren Freigabe nachvollziehbar auf `index, follow`.
-- Open Graph wurde um `og:site_name`, die passende englische Locale (`en_US`), die alternative Locale, ein Bild-Alt-Attribut und die konsistente absolute Bild-URL ergänzt.
-- Twitter-Metadaten enthalten jetzt zusätzlich Title, Description und Bild.
-- Das Service-JSON-LD verwendet für Englisch `en-US`, verweist über `mainEntityOfPage` eindeutig auf die jeweilige WebPage und nennt das bereits vorhandene VibePerform-Logo als Service-Bild.
-- Kein neues FAQPage-Schema: Für diese kommerzielle Seite wäre das kein belastbarer Google-Rich-Result-Hebel.
+## Historischer Prüfstand vom 9. September 2026
 
-## Vor der Suchfreigabe
+Am 9. September war `websiteServiceIndexable` noch `false`. Der Entwurf enthielt `noindex, follow` und fehlte in der Sitemap. Vor der Freigabe waren die Meta-Texte und Platzhalter zu prüfen sowie Header und Generator abzugleichen.
 
-1. Finale Freigabe der kompakten deutschen und englischen Meta-Texte.
-2. Platzhalter-Referenzen und Entwurfsinhalte gegen freigegebene echte Inhalte prüfen.
-3. Erst danach `websiteServiceIndexable`, die passenden Header-Regeln und die Discovery-Dateien gemeinsam ändern und die gebauten HTML-Seiten sowie JSON-LD validieren.
+Der damalige Review behandelte auch die Länge der Seitentitel, Open Graph, die Twitter-Vorschau und die strukturierten Daten für das Leistungsangebot. Die aktuellen Quellen dafür sind [AgencyDocument](../src/layouts/AgencyDocument.astro) und [agencySchema.ts](../src/lib/agencySchema.ts).

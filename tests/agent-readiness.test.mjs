@@ -58,37 +58,63 @@ function mockAssets() {
   };
 }
 
-test('live verifier drains every response body before finishing', async () => {
-  const originalFetch = globalThis.fetch;
-  const originalLog = console.log;
+for (const origin of ['https://www.vibeperform.com', 'http://127.0.0.1:8787']) {
+  test(`verifier checks redirect destinations and drains responses at ${origin}`, async () => {
+    const originalFetch = globalThis.fetch;
+    const originalLog = console.log;
+    const originalArgs = [...process.argv];
+    const pendingBodies = new Set();
+    let summary;
+    try {
+      process.argv[2] = origin;
+      console.log = (value) => {
+        summary = JSON.parse(value);
+      };
+      globalThis.fetch = async (url, options) => {
+        if (origin.startsWith('http:')) {
+          assert.equal(new URL(url).origin, origin);
+          assert.equal(options.redirect, 'manual');
+        }
+        const response =
+          origin.startsWith('http:') && url.href === origin + '/404.html'
+            ? new Response(null, { status: 307, headers: { Location: '/404.html?local' } })
+            : await handleRequest(new Request(url, options), { ASSETS: mockAssets() });
+        pendingBodies.add(response);
+        for (const method of ['text', 'arrayBuffer']) {
+          response[method] = async function (...args) {
+            const result = await Response.prototype[method].apply(this, args);
+            pendingBodies.delete(this);
+            return result;
+          };
+        }
+        return response;
+      };
+      await import(
+        `../scripts/verify-agent-readiness-live.mjs?origin=${encodeURIComponent(origin)}`
+      );
+      assert.equal(summary.baseUrl, origin + '/');
+      assert.equal(pendingBodies.size, 0, 'no downloaded responses remain unread');
+      assert.ok(summary.results.some((result) => result.publicFilesChecked > 0));
+    } finally {
+      globalThis.fetch = originalFetch;
+      console.log = originalLog;
+      process.argv.splice(0, process.argv.length, ...originalArgs);
+    }
+  });
+}
+
+test('local verification rejects a redirect to production before making a second request', async (t) => {
   const originalArgs = [...process.argv];
-  const pendingBodies = new Set();
-  let summary;
-  try {
-    process.argv[2] = 'https://www.vibeperform.com';
-    console.log = (value) => {
-      summary = JSON.parse(value);
-    };
-    globalThis.fetch = async (url, options) => {
-      const response = await handleRequest(new Request(url, options), { ASSETS: mockAssets() });
-      pendingBodies.add(response);
-      for (const method of ['text', 'arrayBuffer']) {
-        response[method] = async function (...args) {
-          const result = await Response.prototype[method].apply(this, args);
-          pendingBodies.delete(this);
-          return result;
-        };
-      }
-      return response;
-    };
-    await import('../scripts/verify-agent-readiness-live.mjs');
-    assert.equal(pendingBodies.size, 0, 'no downloaded responses remain unread');
-    assert.ok(summary.results.some((result) => result.publicFilesChecked > 0));
-  } finally {
-    globalThis.fetch = originalFetch;
-    console.log = originalLog;
-    process.argv.splice(0, process.argv.length, ...originalArgs);
-  }
+  t.after(() => process.argv.splice(0, process.argv.length, ...originalArgs));
+  process.argv[2] = 'http://localhost:8787';
+  const mocked = t.mock.method(globalThis, 'fetch', async () =>
+    Response.redirect('https://www.vibeperform.com/de/', 301),
+  );
+  await assert.rejects(
+    import('../scripts/verify-agent-readiness-live.mjs?external'),
+    /Unexpected external URL/,
+  );
+  assert.equal(mocked.mock.callCount(), 1);
 });
 
 test('root and German homepage contain substantial no-JavaScript content', async () => {

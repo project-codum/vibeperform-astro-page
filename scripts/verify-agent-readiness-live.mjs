@@ -3,7 +3,31 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REDIRECTS } from '../worker/accept-markdown.js';
 
-const baseUrl = new URL(process.argv[2] ?? 'https://www.vibeperform.com');
+const productionOrigin = 'https://www.vibeperform.com';
+const baseUrl = new URL(process.argv[2] ?? productionOrigin);
+const local = ['127.0.0.1', 'localhost', '[::1]'].includes(baseUrl.hostname);
+const redirectOrigin = local ? baseUrl.origin : productionOrigin;
+
+// Wrangler normalizes some asset paths (e.g. /404.html). Never let a local
+// verification follow these redirects to a different host, port or protocol.
+async function fetchSite(pathname, options = {}) {
+  let url = new URL(pathname, baseUrl);
+  if (!local) return fetch(url, options);
+  const seen = new Set();
+  while (!seen.has(url.href) && seen.size < 10) {
+    if (url.origin !== baseUrl.origin) throw new Error(`Unexpected external URL: ${url}`);
+    seen.add(url.href);
+    const response = await fetch(url, { ...options, redirect: 'manual' });
+    if (options.redirect === 'manual' || ![301, 302, 303, 307, 308].includes(response.status))
+      return response;
+    const location = response.headers.get('location');
+    await response.arrayBuffer();
+    if (!location) throw new Error(`Missing redirect target at ${url}`);
+    url = new URL(location, url);
+  }
+  throw new Error(`Redirect loop or too many redirects for ${pathname}`);
+}
+
 const dist = new URL('../dist/', import.meta.url);
 const results = [];
 
@@ -12,7 +36,7 @@ const assert = (condition, message) => {
 };
 
 const fetchPage = async (pathname, accept) => {
-  const response = await fetch(new URL(pathname, baseUrl), {
+  const response = await fetchSite(pathname, {
     headers: accept ? { Accept: accept } : {},
   });
   const body = await response.text();
@@ -152,43 +176,15 @@ assert(
   'Markdown 404 lacks recovery links',
 );
 
-for (const [from, to] of Object.entries(REDIRECTS)) {
-  const response = await fetch(new URL(`${from}?utm_source=verification`, baseUrl), {
-    redirect: 'manual',
-  });
+const redirects = { ...REDIRECTS, '/': '/de/', '/de': '/de/', '/en': '/en/' };
+for (const [from, to] of Object.entries(redirects)) {
+  const query = '?utm_source=verification';
+  const response = await fetchSite(from + query, { redirect: 'manual' });
+  await response.arrayBuffer();
   assert(response.status === 301, `${from} must return HTTP 301`);
-  assert(
-    response.headers.get('location') === `https://www.vibeperform.com${to}?utm_source=verification`,
-    `${from} redirect lost its canonical destination or query`,
-  );
-  await response.arrayBuffer();
-}
-
-const rootRedirect = await fetch(new URL('/?utm_source=verification', baseUrl), {
-  redirect: 'manual',
-});
-assert(
-  rootRedirect.status === 301,
-  'The root URL must permanently redirect to the German homepage',
-);
-assert(
-  rootRedirect.headers.get('location') ===
-    'https://www.vibeperform.com/de/?utm_source=verification',
-  'Root redirect lost its canonical destination or query',
-);
-await rootRedirect.arrayBuffer();
-
-for (const locale of ['de', 'en']) {
-  const response = await fetch(new URL(`/${locale}?utm_source=verification`, baseUrl), {
-    redirect: 'manual',
-  });
-  assert(response.status === 301, `/${locale} must permanently redirect to its canonical URL`);
-  assert(
-    response.headers.get('location') ===
-      `https://www.vibeperform.com/${locale}/?utm_source=verification`,
-    'Locale redirect lost canonical host, path, or query',
-  );
-  await response.arrayBuffer();
+  const expected = redirectOrigin + to + query;
+  const actual = response.headers.get('location');
+  assert(actual === expected, `${from} redirected to ${actual}, expected ${expected}`);
 }
 
 if (['vibeperform.com', 'www.vibeperform.com'].includes(baseUrl.hostname)) {
@@ -224,7 +220,7 @@ for (const pathname of [
   '/sitemap.xml',
   '/favicon.png',
 ]) {
-  const response = await fetch(new URL(pathname, baseUrl));
+  const response = await fetchSite(pathname);
   assert(response.status === 200, `${pathname} returned ${response.status}`);
   await response.arrayBuffer();
   results.push({
@@ -234,7 +230,7 @@ for (const pathname of [
   });
 }
 
-const sitemap = await (await fetch(new URL('/sitemap.xml', baseUrl))).text();
+const sitemap = await (await fetchSite('/sitemap.xml')).text();
 const sitemapPaths = [
   ...sitemap.matchAll(/<loc>https:\/\/www\.vibeperform\.com([^<]+)<\/loc>/g),
 ].map((match) => match[1]);
@@ -252,7 +248,7 @@ assert(
 );
 const sitemapChecks = await Promise.all(
   sitemapPaths.map(async (pathname) => {
-    const response = await fetch(new URL(pathname, baseUrl), { headers: { Accept: 'text/html' } });
+    const response = await fetchSite(pathname, { headers: { Accept: 'text/html' } });
     await response.arrayBuffer();
     return { pathname, status: response.status };
   }),
@@ -271,7 +267,7 @@ for (const entry of publicFiles) {
   if (['_headers', '_redirects', '.assetsignore'].includes(relative)) continue;
   const pathname = `/${relative}`.replace(/index\.html$/, '');
   if (pathname === '/' || REDIRECTS[pathname.replace(/\/$/, '')]) continue;
-  const response = await fetch(new URL(pathname, baseUrl), { headers: { Accept: 'text/html' } });
+  const response = await fetchSite(pathname, { headers: { Accept: 'text/html' } });
   assert(response.status === 200, `${pathname}: ${response.status}`);
   publicFilesChecked += 1;
   if (/\.(md|txt|xml|json)$/.test(relative)) {

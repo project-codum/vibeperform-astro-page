@@ -1,33 +1,46 @@
+// The Worker receives the same ID in either language, regardless of display order.
+const projects = [
+  { id: 'new', de: 'Eine neue Webseite', en: 'A new website' },
+  { id: 'improve', de: 'Bestehende Webseite verbessern', en: 'Improve an existing website' },
+  { id: 'unsure', de: 'Noch nicht sicher', en: 'Not sure yet' },
+] as const;
+const trades = [
+  { id: 'property-maintenance', de: 'Hausmeisterservice', en: 'Property maintenance' },
+  { id: 'joinery', de: 'Schreinerei', en: 'Joinery or cabinetmaking' },
+  { id: 'carpentry', de: 'Zimmerei', en: 'Carpentry or timber construction' },
+  { id: 'construction', de: 'Bauunternehmen', en: 'Building contractor' },
+  { id: 'other', de: 'Anderer Handwerksbetrieb', en: 'Another trade business' },
+] as const;
+const priorities = [
+  { id: 'services', de: 'Leistungen klar erklären', en: 'Explain services clearly' },
+  { id: 'portfolio', de: 'Eigene Arbeiten sichtbar machen', en: 'Show finished work clearly' },
+  { id: 'enquiries', de: 'Passendere Projektanfragen', en: 'Better-fit project enquiries' },
+  { id: 'hiring', de: 'Mitarbeiter gewinnen', en: 'Attract new team members' },
+  { id: 'appearance', de: 'Den Auftritt modernisieren', en: 'Modernise our website' },
+  { id: 'unsure', de: 'Noch nicht sicher', en: 'Not sure yet' },
+] as const;
+
+function localize(options: readonly { id: string; de: string; en: string }[], locale: 'de' | 'en') {
+  return options.map((option) => ({ id: option.id, label: option[locale] }));
+}
+
 export const websiteInquiryContent = {
   de: {
     steps: [
       {
         label: 'Vorhaben',
         title: 'Was möchten Sie zuerst klären?',
-        options: ['Eine neue Webseite', 'Bestehende Webseite verbessern', 'Noch nicht sicher'],
+        options: localize(projects, 'de'),
       },
       {
         label: 'Betriebsart',
         title: 'Was für einen Betrieb führen Sie?',
-        options: [
-          'Hausmeisterservice',
-          'Schreinerei',
-          'Zimmerei',
-          'Bauunternehmen',
-          'Anderer Handwerksbetrieb',
-        ],
+        options: localize(trades, 'de'),
       },
       {
         label: 'Schwerpunkt',
         title: 'Was ist Ihnen im ersten Schritt wichtig?',
-        options: [
-          'Leistungen klar erklären',
-          'Eigene Arbeiten sichtbar machen',
-          'Passendere Projektanfragen',
-          'Mitarbeiter gewinnen',
-          'Den Auftritt modernisieren',
-          'Noch nicht sicher',
-        ],
+        options: localize(priorities, 'de'),
       },
       {
         label: 'Bestehende Webseite',
@@ -85,30 +98,17 @@ export const websiteInquiryContent = {
       {
         label: 'Project focus',
         title: 'What should we sort out first?',
-        options: ['A new website', 'Improve an existing website', 'Not sure yet'],
+        options: localize(projects, 'en'),
       },
       {
         label: 'Business type',
         title: 'What kind of business do you run?',
-        options: [
-          'Property maintenance',
-          'Joinery or cabinetmaking',
-          'Carpentry or timber construction',
-          'Building contractor',
-          'Another trade business',
-        ],
+        options: localize(trades, 'en'),
       },
       {
         label: 'Priority',
         title: 'What should we focus on first?',
-        options: [
-          'Explain services clearly',
-          'Show finished work clearly',
-          'Better-fit project enquiries',
-          'Attract new team members',
-          'Modernise our website',
-          'Not sure yet',
-        ],
+        options: localize(priorities, 'en'),
       },
       {
         label: 'Existing website',
