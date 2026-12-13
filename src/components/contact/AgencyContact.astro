@@ -1,0 +1,29 @@
+---
+import SectionHeading from '../shared/SectionHeading.astro';
+import { homePageContent } from '../../data/homePageContent';
+import ContactActions from './ContactActions.astro';
+import type { Locale } from '../../lib/siteMetadata';
+
+interface Props {
+  locale: Locale;
+  copy?: { kicker?: string; title: string; emphasis: string; body: string };
+  showKicker?: boolean;
+}
+const { locale, copy, showKicker = true } = Astro.props;
+const t = homePageContent[locale].contact;
+const c: NonNullable<Props['copy']> = copy ?? t;
+---
+
+<section
+  class="hp-section hp-contact"
+  id="kontakt"
+  aria-labelledby="contact-title"
+  data-analytics-section="contact"
+>
+  <div class="hp-wrap">
+    {showKicker && c.kicker && <p class="hp-kicker">{c.kicker}</p>}
+    <SectionHeading id="contact-title" title={c.title} emphasis={c.emphasis} />
+    <p class="hp-intro">{c.body}</p>
+    <ContactActions locale={locale} />
+  </div>
+</section>

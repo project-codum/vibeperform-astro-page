@@ -12,7 +12,7 @@ Scope: `/de/websites-fuer-handwerksbetriebe/` and `/en/websites-for-trade-busine
 
 ## Umgesetzt
 
-In `src/components/WebsiteServiceDocument.astro`:
+In `src/layouts/WebsiteServiceDocument.astro`:
 
 - Robots wird explizit als `noindex, follow` ausgegeben und schaltet bei einer späteren Freigabe nachvollziehbar auf `index, follow`.
 - Open Graph wurde um `og:site_name`, die passende englische Locale (`en_US`), die alternative Locale, ein Bild-Alt-Attribut und die konsistente absolute Bild-URL ergänzt.

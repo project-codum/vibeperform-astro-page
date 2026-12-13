@@ -1,0 +1,27 @@
+---
+import type { Locale } from '../../lib/siteMetadata';
+
+interface Props {
+  locale: Locale;
+  canonical: string;
+  alternate?: string;
+  // Standalone case studies publish just a canonical URL.
+  canonicalOnly?: boolean;
+}
+const { locale, canonical, alternate, canonicalOnly = false } = Astro.props;
+const defaultUrl = locale === 'de' || !alternate ? canonical : alternate;
+---
+
+<link rel="canonical" href={canonical} />
+<slot />
+{
+  !canonicalOnly && (
+    <>
+      <link rel="alternate" hreflang={locale} href={canonical} />
+      {alternate && (
+        <link rel="alternate" hreflang={locale === 'de' ? 'en' : 'de'} href={alternate} />
+      )}
+      <link rel="alternate" hreflang="x-default" href={defaultUrl} />
+    </>
+  )
+}

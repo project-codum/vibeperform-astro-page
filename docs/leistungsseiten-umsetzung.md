@@ -28,7 +28,7 @@ Einstieg: http://127.0.0.1:4322/de/leistungen/
 - Die bestehende Handwerks-Landingpage und vertiefende KI-Angebote bleiben verlinkte eigene Angebote. KI-Beratung bleibt ergänzend.
 - Metadaten, hreflang, Service-/Breadcrumb-Strukturdaten, Sitemap, Markdown pro Seite und llms-Dateien sind konsistent ergänzt.
 - Original-Logo, Farb-/Schriftregeln und bestehende Kontaktwege werden wiederverwendet. Keine neuen Formulare oder externen Dienste eingebaut.
-- Inhalte in `src/data/serviceDetails.ts`, gemeinsames Gerüst in `src/components/ServiceDetail.astro`, Beispiele in `ServiceVisual.astro`, Gestaltung in `src/styles/service-detail.css`.
+- Inhalte in `src/data/serviceDetails.ts`, gemeinsames Gerüst in `src/components/services/ServiceDetail.astro`, Beispiele in `ServiceVisual.astro`, Gestaltung in `src/styles/service-detail.css`.
 
 ## Prüfung
 

@@ -1,0 +1,21 @@
+---
+interface Props {
+  pauseLabel: string;
+  resumeLabel: string;
+}
+const { pauseLabel, resumeLabel } = Astro.props;
+---
+
+<vf-fluid-background class="vf-fluid">
+  <div class="vf-poster" aria-hidden="true"></div>
+  <canvas aria-hidden="true"></canvas>
+  <button
+    class="vf-motion"
+    type="button"
+    hidden
+    aria-pressed="false"
+    data-pause={pauseLabel}
+    data-resume={resumeLabel}>{pauseLabel}</button
+  >
+</vf-fluid-background>
+<script src="../../scripts/fluidBackdrop.ts"></script>

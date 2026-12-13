@@ -8,7 +8,7 @@ Die freigegebene HTML-Vorschau ist als gemeinsame Astro-Komponente in Deutsch un
 - EN: `/en/websites-for-trade-businesses/`
 - Texte: `src/data/websiteServiceContent.ts`
 - Formulartexte: `src/data/websiteInquiryContent.ts`
-- Seitenaufbau: `src/components/WebsiteServicePage.astro`
+- Seitenaufbau: `src/components/services/WebsiteServicePage.astro`
 - Metaangaben, hreflang und Service-JSON-LD: `WebsiteServiceDocument.astro`
 - Bestehende Navigation wird über eine optionale Website-Variante ergänzt.
 - Die fünf freigegebenen Illustrationen werden durch Astro als responsive WebP-Bilder ausgeliefert. KI-Beispiele sind gekennzeichnet. Die Referenzsektion ist vorerst ausgeblendet und im Code als TODO hinterlegt.

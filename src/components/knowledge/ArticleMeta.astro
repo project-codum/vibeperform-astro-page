@@ -1,0 +1,19 @@
+---
+import type { Locale } from '../../lib/siteMetadata';
+
+interface Props {
+  locale: Locale;
+  date: string;
+  readTime: string;
+}
+const { locale, date, readTime } = Astro.props;
+const dateLabel = (date: string) =>
+  new Date(date).toLocaleDateString(locale === 'de' ? 'de-DE' : 'en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+---
+
+<div class="kn-meta"><time datetime={date}>{dateLabel(date)}</time><span>{readTime}</span></div>

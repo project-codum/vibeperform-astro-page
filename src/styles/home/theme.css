@@ -1,0 +1,19 @@
+/* Editorial continuation of the approved V2 study. */
+html.home-document {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+  background: #111116;
+}
+.home-shell {
+  position: relative;
+  overflow-x: clip;
+  --hp-paper: #f5f2ed;
+  --hp-ink: #28232e;
+  --hp-muted: #706873;
+  --hp-line: #d9d2dc;
+  --hp-plum: #745188;
+  --hp-lavender: #d6bdf2;
+  background: var(--hp-paper);
+  color: var(--hp-ink);
+  font-family: Arial, Helvetica, sans-serif;
+}

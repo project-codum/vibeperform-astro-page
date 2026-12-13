@@ -1,7 +1,10 @@
 ---
 import type { MarkdownInstance } from 'astro';
 import type { KnowledgePostFrontmatter } from '../../../data/knowledgeContent';
-import KnowledgeIndex from '../../../components/KnowledgeIndex.astro';
-const posts = Object.values(import.meta.glob<MarkdownInstance<KnowledgePostFrontmatter>>('./*.md', { eager: true }));
+import KnowledgeIndex from '../../../components/knowledge/KnowledgeIndex.astro';
+const posts = Object.values(
+  import.meta.glob<MarkdownInstance<KnowledgePostFrontmatter>>('./*.md', { eager: true }),
+);
 ---
+
 <KnowledgeIndex locale="de" posts={posts} />

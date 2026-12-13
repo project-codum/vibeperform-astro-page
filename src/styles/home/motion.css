@@ -1,0 +1,90 @@
+@media (prefers-reduced-motion: no-preference) {
+  .hp-contact-actions > .hp-button:not(.hp-button--outline),
+  .booking-calendar[data-phase='closed'] .booking-trigger {
+    animation: hp-contact-pulse 3s ease-in-out infinite;
+  }
+  @keyframes hp-contact-pulse {
+    0%,
+    78%,
+    100% {
+      transform: scale(1);
+      box-shadow: 0 0 0 0 rgba(116, 81, 136, 0);
+    }
+    84% {
+      transform: scale(1.025);
+      box-shadow: 0 0 0 7px rgba(116, 81, 136, 0.14);
+    }
+    90% {
+      transform: scale(1);
+      box-shadow: 0 0 0 0 rgba(116, 81, 136, 0);
+    }
+  }
+  .has-scroll-reveals [data-presence-animation]:not(.is-animation-visible) *,
+  .has-scroll-reveals [data-presence-animation]:not(.is-animation-visible) *::before,
+  .has-scroll-reveals [data-presence-animation]:not(.is-animation-visible) *::after,
+  .has-scroll-reveals .hp-contact-actions > .hp-button:not(.is-animation-visible),
+  .booking-calendar[data-motion-ready] .booking-trigger:not(.is-animation-visible) {
+    animation-play-state: paused !important;
+  }
+  html.home-document.has-scroll-reveals .hp-process:not(.is-revealed) .hp-process-title-line,
+  html.home-document.has-scroll-reveals .hp-process:not(.is-revealed) .hp-process-grid li {
+    opacity: 0;
+  }
+  .hp-process-title-line {
+    display: inline-block;
+  }
+  .hp-process:not(.is-revealed) .hp-process-title-line {
+    transform: translateX(52px);
+  }
+  .hp-process.is-revealed .hp-process-title-line--first {
+    animation: hp-slide-in 0.62s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+  }
+  .hp-process.is-revealed .hp-process-title-line--second {
+    animation: hp-slide-in 0.62s cubic-bezier(0.2, 0.75, 0.2, 1) 0.28s both;
+  }
+  .hp-process:not(.is-revealed) .hp-process-grid li {
+    transform: translateY(30px);
+  }
+  .hp-process.is-revealed .hp-process-grid li {
+    animation: hp-rise-in 0.62s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+    animation-delay: calc(1.12s + var(--process-stagger, 0s));
+  }
+  .hp-process-grid li:nth-child(1) {
+    --process-stagger: 0s;
+  }
+  .hp-process-grid li:nth-child(2) {
+    --process-stagger: 0.18s;
+  }
+  .hp-process-grid li:nth-child(3) {
+    --process-stagger: 0.36s;
+  }
+  @keyframes hp-rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes hp-slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(52px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.home-document {
+    scroll-behavior: auto;
+  }
+  .home-shell a,
+  .hp-faq summary span {
+    transition: none;
+  }
+}

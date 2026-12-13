@@ -14,7 +14,7 @@ Reusable Astro component that reveals prewritten copy token by token while prese
 
 ```astro
 ---
-import TokenReveal from '../../src/components/TokenReveal.astro';
+import TokenReveal from '../../src/components/legacy/TokenReveal.astro';
 const introCopy = `We design and ship AI workflows with the teams who run them every day.`;
 ---
 
@@ -44,4 +44,3 @@ Use the `tokenizer` prop when punctuation or sentence-level reveals are required
 ```
 
 When providing a custom tokenizer, ensure it returns an array of strings and handles locale-specific punctuation as needed.
-
